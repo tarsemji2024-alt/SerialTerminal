@@ -34,10 +34,15 @@ jobs:
         with:
           gradle-version: '8.7'
 
-      - name: Decode Release Keystore
+      - name: Decode & Verify Release Keystore
+        env:
+          TEST_STORE_PASS: ${{ secrets.STORE_PASSWORD }}
+          TEST_ALIAS: ${{ secrets.KEY_ALIAS }}
         run: |
-          echo "${{ secrets.KEYSTORE_BASE64 }}" | base64 -d > app/release.jks
+          printf '%s' "${{ secrets.KEYSTORE_BASE64 }}" | tr -d '[:space:]' | base64 -d > app/release.jks
           ls -lh app/release.jks
+          sha256sum app/release.jks
+          keytool -list -keystore app/release.jks -alias "$TEST_ALIAS" -storepass "$TEST_STORE_PASS"
 
       - name: Build Signed Release APK
         env:
@@ -50,7 +55,7 @@ jobs:
       - name: Prepare Signed APK
         id: apk
         run: |
-          APK_FILE="Tasleem-LED-Repair-v${{ steps.version.outputs.name }}.apk"
+          APK_FILE="Tarsem-Led-Repair-v${{ steps.version.outputs.name }}.apk"
           cp app/build/outputs/apk/release/app-release.apk "$APK_FILE"
           echo "file=$APK_FILE" >> $GITHUB_OUTPUT
           ls -lh "$APK_FILE"
@@ -58,7 +63,7 @@ jobs:
       - name: Upload Build Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: Tasleem-LED-Repair-v${{ steps.version.outputs.name }}
+          name: Tarsem-Led-Repair-v${{ steps.version.outputs.name }}
           path: ${{ steps.apk.outputs.file }}
 
       - name: Publish GitHub Release Automatically
