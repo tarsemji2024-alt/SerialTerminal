@@ -208,7 +208,7 @@ class MainActivity : AppCompatActivity(), SerialInputOutputManager.Listener {
         val gestureDetector = GestureDetector(this, object : GestureDetector.SimpleOnGestureListener() {
             override fun onDoubleTap(e: MotionEvent): Boolean {
                 layoutFrontBanner.visibility = View.GONE
-                Toast.makeText(this@MainActivity, "Starting MStar Serial Terminal", Toast.LENGTH_SHORT).show()
+                Toast.makeText(this@MainActivity, "Starting तस्लीम एलईडी रिपेयर v${BuildConfig.VERSION_NAME}", Toast.LENGTH_SHORT).show()
                 return true
             }
         })

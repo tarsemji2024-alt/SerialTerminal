@@ -4,7 +4,7 @@ set -e
 NEW_NAME="$1"
 if [ -z "$NEW_NAME" ]; then
   echo "Usage: ./bump_version.sh <new_version_name>"
-  echo "Example: ./bump_version.sh 3.1-MStar"
+  echo "Example: ./bump_version.sh 3.1"
   exit 1
 fi
 

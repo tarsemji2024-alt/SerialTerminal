@@ -27,7 +27,7 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="MStar Serial Terminal"
+                    android:text="तस्लीम एलईडी रिपेयर"
                     android:textColor="#FFFFFF"
                     android:textSize="17sp"
                     android:textStyle="bold" />
@@ -36,7 +36,7 @@
                     android:id="@+id/tvAppVersion"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="v3.0-MStar"
+                    android:text="v3.0"
                     android:textColor="#94A3B8"
                     android:textSize="11sp" />
             </LinearLayout>
@@ -113,7 +113,7 @@
                 android:layout_height="wrap_content"
                 android:fontFamily="monospace"
                 android:lineSpacingExtra="2dp"
-                android:text="--- MStar Serial Terminal Ready (Default 115200 bps) ---
+                android:text="--- तस्लीम एलईडी रिपेयर v3.0 Ready (Default 115200 bps) ---
 Connect USB-TTL &amp; Hold ENTER for #M# console.
 "
                 android:textColor="#4ADE80"
@@ -279,7 +279,7 @@ Connect USB-TTL &amp; Hold ENTER for #M# console.
             android:id="@+id/ivFrontBanner"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
-            android:contentDescription="Front Banner"
+            android:contentDescription="तस्लीम एलईडी रिपेयर"
             android:scaleType="centerCrop"
             android:src="@drawable/splash_banner" />
 

@@ -9,8 +9,8 @@ if (versionPropsFile.exists()) {
     versionProps.load(new FileInputStream(versionPropsFile))
 }
 
-def vCode = (versionProps['VERSION_CODE'] ?: "3").toInteger()
-def vName = versionProps['VERSION_NAME'] ?: "3.0-MStar"
+def vCode = (versionProps['VERSION_CODE'] ?: "5").toInteger()
+def vName = versionProps['VERSION_NAME'] ?: "3.0"
 def ghOwner = versionProps['GITHUB_OWNER'] ?: "tarsemji2024-alt"
 def ghRepo = versionProps['GITHUB_REPO'] ?: "SerialTerminal"
 
