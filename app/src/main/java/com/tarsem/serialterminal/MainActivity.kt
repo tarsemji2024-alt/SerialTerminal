@@ -196,11 +196,11 @@ class MainActivity : AppCompatActivity(), SerialInputOutputManager.Listener {
             sendCommandString("usb start")
         }
 
-        setupActionButton(R.id.btnCmdRead, "Read", "mmc read")
-        setupActionButton(R.id.btnCmdWrite, "Write", "mmc write")
+        setupActionButton(R.id.btnCmdRead, "Read", "mmc dd mmc2usb 0")
+        setupActionButton(R.id.btnCmdWrite, "Write", "mmc dd usb2mmc 0")
         setupActionButton(R.id.btnCmdRestart, "Restart", "reset")
         setupActionButton(R.id.btnCmdReset, "Reset", "reset")
-        setupActionButton(R.id.btnCmdHealth, "eMMC Health", "mmc info")
+        setupActionButton(R.id.btnCmdHealth, "eMMC Health", "mmc ecsd")
     }
 
     @SuppressLint("ClickableViewAccessibility")
