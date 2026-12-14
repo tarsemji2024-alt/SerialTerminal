@@ -70,15 +70,15 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           TAG_NAME: v${{ steps.version.outputs.name }}
-          RELEASE_TITLE: "तस्लीम एलईडी रिपेयर v${{ steps.version.outputs.name }}"
+          RELEASE_TITLE: "Tarsem jakhadv${{ steps.version.outputs.name }}"
           V_CODE: ${{ steps.version.outputs.code }}
           APK_PATH: ${{ steps.apk.outputs.file }}
         run: |
           if gh release view "$TAG_NAME" >/dev/null 2>&1; then
             gh release upload "$TAG_NAME" "$APK_PATH" --clobber
-            gh release edit "$TAG_NAME" --title "$RELEASE_TITLE" --notes "Signed release build for तस्लीम एलईडी रिपेयर. [VERSION_CODE:${V_CODE}]"
+            gh release edit "$TAG_NAME" --title "$RELEASE_TITLE" --notes "Signed release build for Tarsem jakhad. [VERSION_CODE:${V_CODE}]"
           else
             gh release create "$TAG_NAME" "$APK_PATH" \
               --title "$RELEASE_TITLE" \
-              --notes "Signed release build for तस्लीम एलईडी रिपेयर. [VERSION_CODE:${V_CODE}]"
+              --notes "Signed release build for Tarsem jakhad. [VERSION_CODE:${V_CODE}]"
           fi
