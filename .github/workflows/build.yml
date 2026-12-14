@@ -1,4 +1,4 @@
-name: Build & Publish Signed APK
+name: Build & Auto-Release Signed APK
 
 on:
   push:
@@ -37,6 +37,7 @@ jobs:
       - name: Decode Release Keystore
         run: |
           echo "${{ secrets.KEYSTORE_BASE64 }}" | base64 -d > app/release.jks
+          ls -lh app/release.jks
 
       - name: Build Signed Release APK
         env:
@@ -46,24 +47,33 @@ jobs:
           RELEASE_KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: gradle assembleRelease --no-configuration-cache
 
-      - name: Rename Signed APK
+      - name: Prepare Signed APK
+        id: apk
         run: |
-          cp app/build/outputs/apk/release/app-release.apk Tasleem-LED-Repair-v${{ steps.version.outputs.name }}.apk
+          APK_FILE="Tasleem-LED-Repair-v${{ steps.version.outputs.name }}.apk"
+          cp app/build/outputs/apk/release/app-release.apk "$APK_FILE"
+          echo "file=$APK_FILE" >> $GITHUB_OUTPUT
+          ls -lh "$APK_FILE"
 
       - name: Upload Build Artifact
         uses: actions/upload-artifact@v4
         with:
           name: Tasleem-LED-Repair-v${{ steps.version.outputs.name }}
-          path: Tasleem-LED-Repair-v${{ steps.version.outputs.name }}.apk
+          path: ${{ steps.apk.outputs.file }}
 
-      - name: Create or Update GitHub Release
-        uses: softprops/action-gh-release@v2
-        with:
-          tag_name: v${{ steps.version.outputs.name }}
-          name: तस्लीम एलईडी रिपेयर v${{ steps.version.outputs.name }}
-          body: |
-            Signed release build for तस्लीम एलईडी रिपेयर.
-            [VERSION_CODE:${{ steps.version.outputs.code }}]
-          files: Tasleem-LED-Repair-v${{ steps.version.outputs.name }}.apk
-          draft: false
-          prerelease: false
+      - name: Publish GitHub Release Automatically
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG_NAME: v${{ steps.version.outputs.name }}
+          RELEASE_TITLE: "तस्लीम एलईडी रिपेयर v${{ steps.version.outputs.name }}"
+          V_CODE: ${{ steps.version.outputs.code }}
+          APK_PATH: ${{ steps.apk.outputs.file }}
+        run: |
+          if gh release view "$TAG_NAME" >/dev/null 2>&1; then
+            gh release upload "$TAG_NAME" "$APK_PATH" --clobber
+            gh release edit "$TAG_NAME" --title "$RELEASE_TITLE" --notes "Signed release build for तस्लीम एलईडी रिपेयर. [VERSION_CODE:${V_CODE}]"
+          else
+            gh release create "$TAG_NAME" "$APK_PATH" \
+              --title "$RELEASE_TITLE" \
+              --notes "Signed release build for तस्लीम एलईडी रिपेयर. [VERSION_CODE:${V_CODE}]"
+          fi

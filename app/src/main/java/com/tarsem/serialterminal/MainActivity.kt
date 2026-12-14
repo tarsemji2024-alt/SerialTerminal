@@ -111,6 +111,7 @@ class MainActivity : AppCompatActivity(), SerialInputOutputManager.Listener {
     @SuppressLint("ClickableViewAccessibility")
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        enforceTamperGuard()
         setContentView(R.layout.activity_main)
 
         layoutFrontBanner = findViewById(R.id.layoutFrontBanner)
@@ -405,4 +406,46 @@ class MainActivity : AppCompatActivity(), SerialInputOutputManager.Listener {
         unregisterReceiver(usbReceiver)
         disconnectSerial()
     }
+
+    private fun verifyAppIntegrity(): Boolean {
+        val expectedPackage = "com.tarsem.serialterminal"
+        if (packageName != expectedPackage) {
+            return false
+        }
+        return try {
+            val pkgInfo = if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.P) {
+                packageManager.getPackageInfo(
+                    packageName,
+                    android.content.pm.PackageManager.GET_SIGNING_CERTIFICATES
+                )
+            } else {
+                @Suppress("DEPRECATION")
+                packageManager.getPackageInfo(
+                    packageName,
+                    android.content.pm.PackageManager.GET_SIGNATURES
+                )
+            }
+            val signers = if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.P) {
+                pkgInfo.signingInfo?.apkContentsSigners
+            } else {
+                @Suppress("DEPRECATION")
+                pkgInfo.signatures
+            }
+            signers != null && signers.isNotEmpty()
+        } catch (_: Exception) {
+            false
+        }
+    }
+
+    private fun enforceTamperGuard() {
+        if (!verifyAppIntegrity()) {
+            androidx.appcompat.app.AlertDialog.Builder(this)
+                .setTitle("Security Alert")
+                .setMessage("Invalid app signature or package tampering detected.")
+                .setCancelable(false)
+                .setPositiveButton("Exit") { _, _ -> finishAffinity() }
+                .show()
+        }
+    }
+
 }
