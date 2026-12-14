@@ -1,240 +1,299 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#0F171A"
-    android:orientation="vertical"
-    android:padding="10dp">
+    android:background="#0F171A">
 
-    <!-- Top Header -->
     <LinearLayout
+        android:id="@+id/layoutMainTerminal"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:gravity="center_vertical"
-        android:orientation="horizontal"
-        android:paddingBottom="6dp">
+        android:layout_height="match_parent"
+        android:orientation="vertical"
+        android:padding="10dp">
 
         <LinearLayout
-            android:layout_width="0dp"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:orientation="vertical">
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingBottom="6dp">
 
-            <TextView
-                android:layout_width="wrap_content"
+            <LinearLayout
+                android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:text="MStar Serial Terminal"
-                android:textColor="#FFFFFF"
-                android:textSize="17sp"
-                android:textStyle="bold" />
+                android:layout_weight="1"
+                android:orientation="vertical">
 
-            <TextView
-                android:id="@+id/tvAppVersion"
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="MStar Serial Terminal"
+                    android:textColor="#FFFFFF"
+                    android:textSize="17sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/tvAppVersion"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="v3.0-MStar"
+                    android:textColor="#94A3B8"
+                    android:textSize="11sp" />
+            </LinearLayout>
+
+            <Spinner
+                android:id="@+id/spinnerBaud"
                 android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="v2.0-MStar • 115200 bps (Fixed)"
+                android:layout_height="36dp"
+                android:layout_marginEnd="6dp"
+                android:background="#1E292E"
+                android:paddingHorizontal="6dp"
+                android:popupBackground="#1E292E" />
+
+            <Button
+                android:id="@+id/btnCheckUpdate"
+                android:layout_width="wrap_content"
+                android:layout_height="36dp"
+                android:backgroundTint="#1E293B"
+                android:paddingHorizontal="10dp"
+                android:text="UPDATE"
                 android:textColor="#38BDF8"
                 android:textSize="11sp"
                 android:textStyle="bold" />
         </LinearLayout>
 
-        <Button
-            android:id="@+id/btnCheckUpdate"
-            android:layout_width="wrap_content"
-            android:layout_height="36dp"
-            android:backgroundTint="#1E293B"
-            android:paddingHorizontal="10dp"
-            android:text="UPDATE"
-            android:textColor="#38BDF8"
-            android:textSize="11sp"
-            android:textStyle="bold" />
-    </LinearLayout>
-
-    <!-- Status & Connect Bar -->
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:gravity="center_vertical"
-        android:orientation="horizontal"
-        android:paddingBottom="8dp">
-
-        <TextView
-            android:id="@+id/tvStatus"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:text="● DISCONNECTED"
-            android:textColor="#F87171"
-            android:textSize="13sp"
-            android:textStyle="bold" />
-
-        <Button
-            android:id="@+id/btnConnect"
-            android:layout_width="wrap_content"
-            android:layout_height="38dp"
-            android:layout_marginEnd="6dp"
-            android:backgroundTint="#0D9488"
-            android:text="CONNECT"
-            android:textColor="#FFFFFF"
-            android:textSize="12sp" />
-
-        <Button
-            android:id="@+id/btnClearTop"
-            android:layout_width="wrap_content"
-            android:layout_height="38dp"
-            android:backgroundTint="#334155"
-            android:text="CLEAR"
-            android:textColor="#FFFFFF"
-            android:textSize="12sp" />
-    </LinearLayout>
-
-    <!-- Terminal Output Window -->
-    <ScrollView
-        android:id="@+id/scrollTerminal"
-        android:layout_width="match_parent"
-        android:layout_height="0dp"
-        android:layout_weight="1"
-        android:background="#050809"
-        android:padding="10dp">
-
-        <TextView
-            android:id="@+id/tvTerminal"
+        <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:fontFamily="monospace"
-            android:lineSpacingExtra="2dp"
-            android:text="--- MStar Serial Terminal Ready (115200 bps Fixed) ---
-Connect USB-TTL &amp; Hold ENTER for #M# console.
-"
-            android:textColor="#4ADE80"
-            android:textIsSelectable="true"
-            android:textSize="13sp" />
-    </ScrollView>
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingBottom="8dp">
 
-    <!-- Hold Status Banner -->
-    <TextView
-        android:id="@+id/tvHoldTimer"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:gravity="center"
-        android:paddingTop="4dp"
-        android:text="Hold ENTER to break into #M# console (Auto-release: 15s)"
-        android:textColor="#94A3B8"
-        android:textSize="11sp" />
-
-    <!-- Command Input + ENTER Button -->
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:gravity="center_vertical"
-        android:orientation="horizontal"
-        android:paddingTop="6dp">
-
-        <EditText
-            android:id="@+id/etCommand"
-            android:layout_width="0dp"
-            android:layout_height="48dp"
-            android:layout_marginEnd="8dp"
-            android:layout_weight="1"
-            android:background="#1E292E"
-            android:fontFamily="monospace"
-            android:hint="Type command (e.g. recovery)"
-            android:imeOptions="actionSend"
-            android:inputType="textNoSuggestions|textVisiblePassword"
-            android:maxLines="1"
-            android:paddingHorizontal="12dp"
-            android:singleLine="true"
-            android:textColor="#FFFFFF"
-            android:textColorHint="#64748B"
-            android:textSize="14sp" />
-
-        <Button
-            android:id="@+id/btnEnter"
-            android:layout_width="115dp"
-            android:layout_height="48dp"
-            android:backgroundTint="#06B6D4"
-            android:text="ENTER ↵"
-            android:textColor="#042F2E"
-            android:textSize="14sp"
-            android:textStyle="bold" />
-    </LinearLayout>
-
-    <!-- MStar Board Quick Command Buttons -->
-    <HorizontalScrollView
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:paddingTop="6dp"
-        android:scrollbars="none">
-
-        <LinearLayout
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:orientation="horizontal">
+            <TextView
+                android:id="@+id/tvStatus"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="● DISCONNECTED"
+                android:textColor="#F87171"
+                android:textSize="13sp"
+                android:textStyle="bold" />
 
             <Button
-                android:id="@+id/btnCmdRecovery"
-                style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+                android:id="@+id/btnConnect"
                 android:layout_width="wrap_content"
                 android:layout_height="38dp"
                 android:layout_marginEnd="6dp"
-                android:text="recovery"
-                android:textAllCaps="false"
-                android:textColor="#38BDF8"
+                android:backgroundTint="#0D9488"
+                android:text="CONNECT"
+                android:textColor="#FFFFFF"
                 android:textSize="12sp" />
 
             <Button
-                android:id="@+id/btnCmdReboot"
-                style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+                android:id="@+id/btnClearTop"
                 android:layout_width="wrap_content"
                 android:layout_height="38dp"
-                android:layout_marginEnd="6dp"
-                android:text="reboot"
-                android:textAllCaps="false"
-                android:textColor="#38BDF8"
-                android:textSize="12sp" />
-
-            <Button
-                android:id="@+id/btnCmdPrintenv"
-                style="@style/Widget.MaterialComponents.Button.OutlinedButton"
-                android:layout_width="wrap_content"
-                android:layout_height="38dp"
-                android:layout_marginEnd="6dp"
-                android:text="printenv"
-                android:textAllCaps="false"
-                android:textColor="#38BDF8"
-                android:textSize="12sp" />
-
-            <Button
-                android:id="@+id/btnCmdReset"
-                style="@style/Widget.MaterialComponents.Button.OutlinedButton"
-                android:layout_width="wrap_content"
-                android:layout_height="38dp"
-                android:layout_marginEnd="6dp"
-                android:text="reset"
-                android:textAllCaps="false"
-                android:textColor="#FBBF24"
-                android:textSize="12sp" />
-
-            <Button
-                android:id="@+id/btnCmdUpgrade"
-                style="@style/Widget.MaterialComponents.Button.OutlinedButton"
-                android:layout_width="wrap_content"
-                android:layout_height="38dp"
-                android:layout_marginEnd="6dp"
-                android:text="upgrade"
-                android:textAllCaps="false"
-                android:textColor="#FBBF24"
-                android:textSize="12sp" />
-
-            <Button
-                android:id="@+id/btnCmdHelp"
-                style="@style/Widget.MaterialComponents.Button.OutlinedButton"
-                android:layout_width="wrap_content"
-                android:layout_height="38dp"
-                android:text="help"
-                android:textAllCaps="false"
-                android:textColor="#94A3B8"
+                android:backgroundTint="#334155"
+                android:text="CLEAR"
+                android:textColor="#FFFFFF"
                 android:textSize="12sp" />
         </LinearLayout>
-    </HorizontalScrollView>
-</LinearLayout>
+
+        <ScrollView
+            android:id="@+id/scrollTerminal"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:background="#050809"
+            android:padding="10dp">
+
+            <TextView
+                android:id="@+id/tvTerminal"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:fontFamily="monospace"
+                android:lineSpacingExtra="2dp"
+                android:text="--- MStar Serial Terminal Ready (Default 115200 bps) ---
+Connect USB-TTL &amp; Hold ENTER for #M# console.
+"
+                android:textColor="#4ADE80"
+                android:textIsSelectable="true"
+                android:textSize="13sp" />
+        </ScrollView>
+
+        <TextView
+            android:id="@+id/tvHoldTimer"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center"
+            android:paddingTop="4dp"
+            android:text="Hold ENTER to break into #M# console (Auto-release: 15s)"
+            android:textColor="#94A3B8"
+            android:textSize="11sp" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingTop="6dp">
+
+            <EditText
+                android:id="@+id/etCommand"
+                android:layout_width="0dp"
+                android:layout_height="48dp"
+                android:layout_marginEnd="8dp"
+                android:layout_weight="1"
+                android:background="#1E292E"
+                android:fontFamily="monospace"
+                android:hint="Type command"
+                android:imeOptions="actionSend"
+                android:inputType="textNoSuggestions|textVisiblePassword"
+                android:maxLines="1"
+                android:paddingHorizontal="12dp"
+                android:singleLine="true"
+                android:textColor="#FFFFFF"
+                android:textColorHint="#64748B"
+                android:textSize="14sp" />
+
+            <Button
+                android:id="@+id/btnEnter"
+                android:layout_width="115dp"
+                android:layout_height="48dp"
+                android:backgroundTint="#06B6D4"
+                android:text="ENTER ↵"
+                android:textColor="#042F2E"
+                android:textSize="14sp"
+                android:textStyle="bold" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:paddingTop="6dp">
+
+            <Button
+                android:id="@+id/btnMStarMenu"
+                android:layout_width="0dp"
+                android:layout_height="42dp"
+                android:layout_marginEnd="6dp"
+                android:layout_weight="1"
+                android:backgroundTint="#1D4ED8"
+                android:text="MSTAR"
+                android:textColor="#FFFFFF"
+                android:textSize="13sp"
+                android:textStyle="bold" />
+
+            <Button
+                android:id="@+id/btnUsbStart"
+                android:layout_width="0dp"
+                android:layout_height="42dp"
+                android:layout_weight="1"
+                android:backgroundTint="#059669"
+                android:text="USB"
+                android:textColor="#FFFFFF"
+                android:textSize="13sp"
+                android:textStyle="bold" />
+        </LinearLayout>
+
+        <HorizontalScrollView
+            android:id="@+id/panelMStarCommands"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:paddingTop="6dp"
+            android:scrollbars="none"
+            android:visibility="gone">
+
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal">
+
+                <Button
+                    android:id="@+id/btnCmdRead"
+                    style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+                    android:layout_width="wrap_content"
+                    android:layout_height="38dp"
+                    android:layout_marginEnd="6dp"
+                    android:text="Read"
+                    android:textAllCaps="false"
+                    android:textColor="#38BDF8"
+                    android:textSize="12sp" />
+
+                <Button
+                    android:id="@+id/btnCmdWrite"
+                    style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+                    android:layout_width="wrap_content"
+                    android:layout_height="38dp"
+                    android:layout_marginEnd="6dp"
+                    android:text="Write"
+                    android:textAllCaps="false"
+                    android:textColor="#38BDF8"
+                    android:textSize="12sp" />
+
+                <Button
+                    android:id="@+id/btnCmdRestart"
+                    style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+                    android:layout_width="wrap_content"
+                    android:layout_height="38dp"
+                    android:layout_marginEnd="6dp"
+                    android:text="Restart"
+                    android:textAllCaps="false"
+                    android:textColor="#FBBF24"
+                    android:textSize="12sp" />
+
+                <Button
+                    android:id="@+id/btnCmdReset"
+                    style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+                    android:layout_width="wrap_content"
+                    android:layout_height="38dp"
+                    android:layout_marginEnd="6dp"
+                    android:text="Reset"
+                    android:textAllCaps="false"
+                    android:textColor="#FBBF24"
+                    android:textSize="12sp" />
+
+                <Button
+                    android:id="@+id/btnCmdHealth"
+                    style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+                    android:layout_width="wrap_content"
+                    android:layout_height="38dp"
+                    android:text="eMMC Health"
+                    android:textAllCaps="false"
+                    android:textColor="#4ADE80"
+                    android:textSize="12sp" />
+            </LinearLayout>
+        </HorizontalScrollView>
+    </LinearLayout>
+
+    <FrameLayout
+        android:id="@+id/layoutFrontBanner"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="#000000"
+        android:clickable="true"
+        android:focusable="true">
+
+        <ImageView
+            android:id="@+id/ivFrontBanner"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:contentDescription="Front Banner"
+            android:scaleType="centerCrop"
+            android:src="@drawable/splash_banner" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="bottom|center_horizontal"
+            android:layout_marginBottom="20dp"
+            android:background="#AA000000"
+            android:paddingHorizontal="14dp"
+            android:paddingVertical="6dp"
+            android:text="Double-click to enter"
+            android:textColor="#FFFFFF"
+            android:textSize="12sp" />
+    </FrameLayout>
+
+</FrameLayout>

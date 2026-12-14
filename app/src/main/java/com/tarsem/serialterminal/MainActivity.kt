@@ -12,13 +12,19 @@ import android.os.Build
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
+import android.view.GestureDetector
 import android.view.MotionEvent
 import android.view.View
 import android.view.inputmethod.EditorInfo
 import android.view.inputmethod.InputMethodManager
+import android.widget.AdapterView
+import android.widget.ArrayAdapter
 import android.widget.Button
 import android.widget.EditText
+import android.widget.FrameLayout
+import android.widget.HorizontalScrollView
 import android.widget.ScrollView
+import android.widget.Spinner
 import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
@@ -32,19 +38,25 @@ class MainActivity : AppCompatActivity(), SerialInputOutputManager.Listener {
 
     companion object {
         private const val ACTION_USB_PERMISSION = "com.tarsem.serialterminal.USB_PERMISSION"
-        private const val FIXED_BAUD_RATE = 115200
+        private const val DEFAULT_BAUD_RATE = 115200
         private const val ENTER_HOLD_MAX_MS = 15000L
         private const val ENTER_SPAM_INTERVAL_MS = 35L
     }
 
+    private lateinit var layoutFrontBanner: FrameLayout
     private lateinit var tvStatus: TextView
     private lateinit var tvTerminal: TextView
     private lateinit var tvHoldTimer: TextView
     private lateinit var tvAppVersion: TextView
     private lateinit var scrollTerminal: ScrollView
+    private lateinit var spinnerBaud: Spinner
     private lateinit var etCommand: EditText
     private lateinit var btnConnect: Button
     private lateinit var btnEnter: Button
+    private lateinit var panelMStarCommands: HorizontalScrollView
+
+    private val baudRates = listOf(115200, 9600, 57600, 230400, 460800, 921600)
+    private var selectedBaudRate = DEFAULT_BAUD_RATE
 
     private var usbSerialPort: UsbSerialPort? = null
     private var ioManager: SerialInputOutputManager? = null
@@ -101,19 +113,24 @@ class MainActivity : AppCompatActivity(), SerialInputOutputManager.Listener {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
 
+        layoutFrontBanner = findViewById(R.id.layoutFrontBanner)
         tvStatus = findViewById(R.id.tvStatus)
         tvTerminal = findViewById(R.id.tvTerminal)
         tvHoldTimer = findViewById(R.id.tvHoldTimer)
         tvAppVersion = findViewById(R.id.tvAppVersion)
         scrollTerminal = findViewById(R.id.scrollTerminal)
+        spinnerBaud = findViewById(R.id.spinnerBaud)
         etCommand = findViewById(R.id.etCommand)
         btnConnect = findViewById(R.id.btnConnect)
         btnEnter = findViewById(R.id.btnEnter)
+        panelMStarCommands = findViewById(R.id.panelMStarCommands)
 
-        tvAppVersion.text = "v${BuildConfig.VERSION_NAME} • 115200 bps (Fixed)"
+        tvAppVersion.text = "v${BuildConfig.VERSION_NAME}"
         etCommand.clearFocus()
 
-        // Automatically check GitHub Releases for new version on app open
+        setupFrontBannerDoubleClick()
+        setupBaudSelector()
+
         GitHubUpdater.checkForUpdates(this, silentIfUpToDate = true)
 
         findViewById<Button>(R.id.btnCheckUpdate).setOnClickListener {
@@ -167,18 +184,74 @@ class MainActivity : AppCompatActivity(), SerialInputOutputManager.Listener {
             }
         }
 
-        setupQuickCommand(R.id.btnCmdRecovery, "recovery")
-        setupQuickCommand(R.id.btnCmdReboot, "reboot")
-        setupQuickCommand(R.id.btnCmdPrintenv, "printenv")
-        setupQuickCommand(R.id.btnCmdReset, "reset")
-        setupQuickCommand(R.id.btnCmdUpgrade, "upgrade")
-        setupQuickCommand(R.id.btnCmdHelp, "help")
+        findViewById<Button>(R.id.btnMStarMenu).setOnClickListener {
+            hideKeyboard()
+            panelMStarCommands.visibility =
+                if (panelMStarCommands.visibility == View.VISIBLE) View.GONE else View.VISIBLE
+        }
+
+        findViewById<Button>(R.id.btnUsbStart).setOnClickListener {
+            hideKeyboard()
+            appendTerminal("\n[USB] Starting USB...\n")
+            sendCommandString("usb start")
+        }
+
+        setupActionButton(R.id.btnCmdRead, "Read", "mmc read")
+        setupActionButton(R.id.btnCmdWrite, "Write", "mmc write")
+        setupActionButton(R.id.btnCmdRestart, "Restart", "reset")
+        setupActionButton(R.id.btnCmdReset, "Reset", "reset")
+        setupActionButton(R.id.btnCmdHealth, "eMMC Health", "mmc info")
     }
 
-    private fun setupQuickCommand(buttonId: Int, command: String) {
+    @SuppressLint("ClickableViewAccessibility")
+    private fun setupFrontBannerDoubleClick() {
+        val gestureDetector = GestureDetector(this, object : GestureDetector.SimpleOnGestureListener() {
+            override fun onDoubleTap(e: MotionEvent): Boolean {
+                layoutFrontBanner.visibility = View.GONE
+                Toast.makeText(this@MainActivity, "Starting MStar Serial Terminal", Toast.LENGTH_SHORT).show()
+                return true
+            }
+        })
+
+        layoutFrontBanner.setOnTouchListener { _, event ->
+            gestureDetector.onTouchEvent(event)
+            true
+        }
+    }
+
+    private fun setupBaudSelector() {
+        val adapter = ArrayAdapter(this, android.R.layout.simple_spinner_item, baudRates)
+        adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
+        spinnerBaud.adapter = adapter
+        spinnerBaud.setSelection(0, false)
+
+        spinnerBaud.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
+            override fun onItemSelected(parent: AdapterView<*>?, view: View?, position: Int, id: Long) {
+                selectedBaudRate = baudRates[position]
+                if (isConnected) {
+                    try {
+                        usbSerialPort?.setParameters(
+                            selectedBaudRate,
+                            8,
+                            UsbSerialPort.STOPBITS_1,
+                            UsbSerialPort.PARITY_NONE
+                        )
+                        appendTerminal("\n[BAUD] Switched to $selectedBaudRate bps\n")
+                    } catch (e: IOException) {
+                        appendTerminal("\n[BAUD ERROR] ${e.message}\n")
+                    }
+                }
+            }
+
+            override fun onNothingSelected(parent: AdapterView<*>?) {}
+        }
+    }
+
+    private fun setupActionButton(buttonId: Int, label: String, boardCommand: String) {
         findViewById<Button>(buttonId).setOnClickListener {
             hideKeyboard()
-            sendCommandString(command)
+            appendTerminal("\n[$label]\n")
+            sendCommandString(boardCommand)
         }
     }
 
@@ -222,7 +295,7 @@ class MainActivity : AppCompatActivity(), SerialInputOutputManager.Listener {
             Toast.makeText(this, "Not connected", Toast.LENGTH_SHORT).show()
             return
         }
-        appendTerminal("\n> $cmd\n")
+        appendTerminal("> $cmd\n")
         sendRawBytes("$cmd\r\n".toByteArray())
     }
 
@@ -260,18 +333,18 @@ class MainActivity : AppCompatActivity(), SerialInputOutputManager.Listener {
         try {
             val port = driver.ports[0]
             port.open(connection)
-            port.setParameters(FIXED_BAUD_RATE, 8, UsbSerialPort.STOPBITS_1, UsbSerialPort.PARITY_NONE)
+            port.setParameters(selectedBaudRate, 8, UsbSerialPort.STOPBITS_1, UsbSerialPort.PARITY_NONE)
             usbSerialPort = port
 
             ioManager = SerialInputOutputManager(port, this)
             Executors.newSingleThreadExecutor().submit(ioManager)
 
             isConnected = true
-            tvStatus.text = "● CONNECTED (115200)"
+            tvStatus.text = "● CONNECTED ($selectedBaudRate)"
             tvStatus.setTextColor(0xFF4ADE80.toInt())
             btnConnect.text = "DISCONNECT"
             btnConnect.setBackgroundColor(0xFFDC2626.toInt())
-            appendTerminal("\n--- Connected at 115200 bps ---\n")
+            appendTerminal("\n--- Connected at $selectedBaudRate bps ---\n")
         } catch (e: Exception) {
             appendTerminal("\n[CONN ERROR] ${e.message}\n")
         }
