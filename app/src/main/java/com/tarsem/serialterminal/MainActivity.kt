@@ -8,6 +8,7 @@ import android.content.Intent
 import android.content.IntentFilter
 import android.hardware.usb.UsbDevice
 import android.hardware.usb.UsbManager
+import android.graphics.drawable.GradientDrawable
 import android.os.Build
 import android.os.Bundle
 import android.os.Handler
@@ -66,6 +67,48 @@ class MainActivity : AppCompatActivity(), SerialInputOutputManager.Listener {
     private var isEnterHolding = false
     private var holdStartTime = 0L
     private var consolePromptDetected = false
+
+    // डबल क्लिक वाला मैसेज: 5 सेकंड दिखे, 10 सेकंड छिपे
+    private val enterHintRunnable = object : Runnable {
+        override fun run() {
+            val hint = findViewById<TextView>(R.id.tvEnterHint)
+            val show = hint.visibility != View.VISIBLE
+            hint.visibility = if (show) View.VISIBLE else View.INVISIBLE
+            mainHandler.postDelayed(this, if (show) 5000L else 10000L)
+        }
+    }
+
+    // कार्ड खुला हो तो USB डिवाइस मिलते ही ऐप आगे बढ़े
+    private val otgCheckRunnable = object : Runnable {
+        override fun run() {
+            if (findViewById<View>(R.id.layoutOtgCard).visibility == View.VISIBLE && hasUsbDevice()) {
+                enterApp()
+            }
+            mainHandler.postDelayed(this, 1000L)
+        }
+    }
+
+    private fun hasUsbDevice(): Boolean =
+        (getSystemService(Context.USB_SERVICE) as UsbManager).deviceList.isNotEmpty()
+
+    private fun enterApp() {
+        findViewById<View>(R.id.layoutOtgCard).visibility = View.GONE
+        layoutFrontBanner.visibility = View.GONE
+        mainHandler.removeCallbacks(enterHintRunnable)
+        Toast.makeText(this, "Starting Tarsem ji Repair Center  v${BuildConfig.VERSION_NAME}", Toast.LENGTH_SHORT).show()
+    }
+
+    private fun showOtgCard() {
+        mainHandler.removeCallbacks(enterHintRunnable)
+        findViewById<View>(R.id.tvEnterHint).visibility = View.INVISIBLE
+        findViewById<TextView>(R.id.tvOtgInfo).text = OtgScan.read(this)
+        findViewById<View>(R.id.boxOtg).background = GradientDrawable().apply {
+            setColor(0xFF0F172A.toInt())
+            cornerRadius = 24 * resources.displayMetrics.density
+            setStroke((2 * resources.displayMetrics.density).toInt(), 0xFFFBBF24.toInt())
+        }
+        findViewById<View>(R.id.layoutOtgCard).visibility = View.VISIBLE
+    }
 
     private val enterSpamRunnable = object : Runnable {
         override fun run() {
@@ -131,6 +174,11 @@ class MainActivity : AppCompatActivity(), SerialInputOutputManager.Listener {
 
         setupFrontBannerDoubleClick()
         setupBaudSelector()
+        mainHandler.postDelayed(enterHintRunnable, 2000L)
+        findViewById<Button>(R.id.btnOtgSettings).setOnClickListener {
+            Toast.makeText(this, "Settings में OTG खोजकर चालू करें", Toast.LENGTH_LONG).show()
+            startActivity(Intent(android.provider.Settings.ACTION_SETTINGS))
+        }
 
 
         findViewById<Button>(R.id.btnCheckUpdate).setOnClickListener {
@@ -207,8 +255,7 @@ class MainActivity : AppCompatActivity(), SerialInputOutputManager.Listener {
     private fun setupFrontBannerDoubleClick() {
         val gestureDetector = GestureDetector(this, object : GestureDetector.SimpleOnGestureListener() {
             override fun onDoubleTap(e: MotionEvent): Boolean {
-                layoutFrontBanner.visibility = View.GONE
-                Toast.makeText(this@MainActivity, "Starting Tarsem ji Repair Center  v${BuildConfig.VERSION_NAME}", Toast.LENGTH_SHORT).show()
+                if (hasUsbDevice()) enterApp() else showOtgCard()
                 return true
             }
         })
@@ -404,10 +451,18 @@ class MainActivity : AppCompatActivity(), SerialInputOutputManager.Listener {
     override fun onResume() {
         super.onResume()
         GitHubUpdater.checkForUpdates(this, silentIfUpToDate = true)
+        mainHandler.removeCallbacks(otgCheckRunnable)
+        mainHandler.post(otgCheckRunnable)
+    }
+
+    override fun onPause() {
+        super.onPause()
+        mainHandler.removeCallbacks(otgCheckRunnable)
     }
 
     override fun onDestroy() {
         super.onDestroy()
+        mainHandler.removeCallbacks(enterHintRunnable)
         unregisterReceiver(usbReceiver)
         disconnectSerial()
     }

@@ -113,7 +113,7 @@
                 android:layout_height="wrap_content"
                 android:fontFamily="monospace"
                 android:lineSpacingExtra="2dp"
-                android:text="--- Tarsem jakhad v3.0 Ready (Default 115200 bps) ---
+                android:text="--- Tarsem jakhad v5.0 Ready (Default 115200 bps) ---
 Connect USB-TTL &amp; Hold ENTER for #M# console.
 "
                 android:textColor="#4ADE80"
@@ -287,13 +287,67 @@ Connect USB-TTL &amp; Hold ENTER for #M# console.
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_gravity="bottom|center_horizontal"
-            android:layout_marginBottom="20dp"
-            android:background="#AA000000"
+            android:id="@+id/tvEnterHint"
+            android:visibility="invisible"
+            android:layout_marginBottom="100dp"
+            android:background="#DD000000"
             android:paddingHorizontal="14dp"
             android:paddingVertical="6dp"
-            android:text="Double-click to enter"
+            android:text="ऐप चलाने के लिए स्क्रीन पर डबल क्लिक करें"
             android:textColor="#FFFFFF"
-            android:textSize="12sp" />
+            android:textSize="16sp" />
+    </FrameLayout>
+
+    <FrameLayout
+        android:id="@+id/layoutOtgCard"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="#CC000000"
+        android:clickable="true"
+        android:elevation="16dp"
+        android:visibility="gone">
+
+        <LinearLayout
+            android:id="@+id/boxOtg"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center"
+            android:layout_margin="28dp"
+            android:orientation="vertical"
+            android:padding="22dp">
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center"
+                android:text="🔌 OTG चालू करें"
+                android:textColor="#FBBF24"
+                android:textSize="22sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginVertical="14dp"
+                android:gravity="center"
+                android:text="1. नीचे बटन से Settings खोलें\n2. OTG खोजकर चालू करें\n3. USB अडैप्टर लगाएँ\nऐप अपने-आप आगे बढ़ जाएगा"
+                android:textColor="#FFFFFF"
+                android:textSize="15sp" />
+
+            <Button
+                android:id="@+id/btnOtgSettings"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="OTG Settings खोलें" />
+
+            <TextView
+                android:id="@+id/tvOtgInfo"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:textColor="#94A3B8"
+                android:textSize="11sp" />
+        </LinearLayout>
     </FrameLayout>
 
 </FrameLayout>
