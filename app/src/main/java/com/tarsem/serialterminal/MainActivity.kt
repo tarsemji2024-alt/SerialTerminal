@@ -132,7 +132,6 @@ class MainActivity : AppCompatActivity(), SerialInputOutputManager.Listener {
         setupFrontBannerDoubleClick()
         setupBaudSelector()
 
-        GitHubUpdater.checkForUpdates(this, silentIfUpToDate = true)
 
         findViewById<Button>(R.id.btnCheckUpdate).setOnClickListener {
             Toast.makeText(this, "Checking GitHub for updates...", Toast.LENGTH_SHORT).show()
@@ -399,6 +398,12 @@ class MainActivity : AppCompatActivity(), SerialInputOutputManager.Listener {
         val imm = getSystemService(Context.INPUT_METHOD_SERVICE) as InputMethodManager
         imm.hideSoftInputFromWindow(etCommand.windowToken, 0)
         etCommand.clearFocus()
+    }
+
+    // ऐप खुलने या वापस आने पर अपडेट देखें
+    override fun onResume() {
+        super.onResume()
+        GitHubUpdater.checkForUpdates(this, silentIfUpToDate = true)
     }
 
     override fun onDestroy() {

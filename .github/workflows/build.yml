@@ -55,10 +55,19 @@ jobs:
       - name: Prepare Signed APK
         id: apk
         run: |
-          APK_FILE="Tarsem-Led-Repair-v${{ steps.version.outputs.name }}.apk"
+          APK_FILE="Tarsem-Led-Repair.apk"
           cp app/build/outputs/apk/release/app-release.apk "$APK_FILE"
           echo "file=$APK_FILE" >> $GITHUB_OUTPUT
           ls -lh "$APK_FILE"
+          cat > version.json <<EOF
+          {
+            "versionCode": ${{ steps.version.outputs.code }},
+            "versionName": "${{ steps.version.outputs.name }}",
+            "apkUrl": "https://github.com/${{ github.repository }}/releases/latest/download/Tarsem-Led-Repair.apk",
+            "notes": "Tarsem jakhad v${{ steps.version.outputs.name }}"
+          }
+          EOF
+          python3 -m json.tool version.json
 
       - name: Upload Build Artifact
         uses: actions/upload-artifact@v4
@@ -75,10 +84,10 @@ jobs:
           APK_PATH: ${{ steps.apk.outputs.file }}
         run: |
           if gh release view "$TAG_NAME" >/dev/null 2>&1; then
-            gh release upload "$TAG_NAME" "$APK_PATH" --clobber
-            gh release edit "$TAG_NAME" --title "$RELEASE_TITLE" --notes "Signed release build for Tarsem jakhad. [VERSION_CODE:${V_CODE}]"
+            gh release upload "$TAG_NAME" "$APK_PATH" version.json --clobber
+            gh release edit "$TAG_NAME" --latest --title "$RELEASE_TITLE" --notes "Signed release build for Tarsem jakhad. [VERSION_CODE:${V_CODE}]"
           else
-            gh release create "$TAG_NAME" "$APK_PATH" \
+            gh release create "$TAG_NAME" "$APK_PATH" version.json --latest \
               --title "$RELEASE_TITLE" \
               --notes "Signed release build for Tarsem jakhad. [VERSION_CODE:${V_CODE}]"
           fi

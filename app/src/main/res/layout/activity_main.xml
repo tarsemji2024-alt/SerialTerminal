@@ -113,7 +113,7 @@
                 android:layout_height="wrap_content"
                 android:fontFamily="monospace"
                 android:lineSpacingExtra="2dp"
-                android:text="--- Tarsem jakhad v2.0 Ready (Default 115200 bps) ---
+                android:text="--- Tarsem jakhad v3.0 Ready (Default 115200 bps) ---
 Connect USB-TTL &amp; Hold ENTER for #M# console.
 "
                 android:textColor="#4ADE80"

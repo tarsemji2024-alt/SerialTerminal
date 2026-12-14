@@ -1,5 +1,6 @@
 package com.tarsem.serialterminal
 
+import android.app.Activity
 import android.app.AlertDialog
 import android.app.ProgressDialog
 import android.content.Context
@@ -23,85 +24,59 @@ object GitHubUpdater {
     private val executor = Executors.newSingleThreadExecutor()
     private val mainHandler = Handler(Looper.getMainLooper())
 
-    fun checkForUpdates(context: Context, silentIfUpToDate: Boolean = true) {
+    // इसी session में "Later" दबाया गया version, और एक साथ दो dialog रोकने के flag
+    private var skippedCode = -1
+    @Volatile private var busy = false
+
+    fun checkForUpdates(activity: Activity, silentIfUpToDate: Boolean = true) {
+        if (busy) return
+        busy = true
         executor.execute {
             try {
-                val apiUrl = "https://api.github.com/repos/${BuildConfig.GITHUB_OWNER}/${BuildConfig.GITHUB_REPO}/releases/latest"
-                val conn = (URL(apiUrl).openConnection() as HttpURLConnection).apply {
-                    requestMethod = "GET"
-                    setRequestProperty("Accept", "application/vnd.github+json")
-                    setRequestProperty("User-Agent", "MStarSerialTerminal-Android")
+                val base = "https://github.com/${BuildConfig.GITHUB_OWNER}/${BuildConfig.GITHUB_REPO}/releases/latest/download"
+                val conn = (URL("$base/version.json").openConnection() as HttpURLConnection).apply {
+                    useCaches = false
                     connectTimeout = 10000
                     readTimeout = 10000
                 }
-
-                if (conn.responseCode != 200) {
-                    if (!silentIfUpToDate) {
-                        mainHandler.post {
-                            Toast.makeText(context, "No release found on GitHub (${conn.responseCode})", Toast.LENGTH_SHORT).show()
-                        }
-                    }
-                    return@execute
-                }
-
-                val responseText = conn.inputStream.bufferedReader().use { it.readText() }
-                val json = JSONObject(responseText)
-                val tagName = json.optString("tag_name", "").removePrefix("v")
-                val releaseNotes = json.optString("body", "New update available.")
-
-                val remoteCodeRegex = Regex("VERSION_CODE:(\\d+)")
-                val remoteCode = remoteCodeRegex.find(releaseNotes)?.groupValues?.get(1)?.toIntOrNull() ?: -1
-
-                val isNewer = if (remoteCode > 0) {
-                    remoteCode > BuildConfig.VERSION_CODE
-                } else {
-                    tagName.isNotEmpty() && tagName != BuildConfig.VERSION_NAME
-                }
-
-                if (!isNewer) {
-                    if (!silentIfUpToDate) {
-                        mainHandler.post {
-                            Toast.makeText(context, "App is up to date (v${BuildConfig.VERSION_NAME})", Toast.LENGTH_SHORT).show()
-                        }
-                    }
-                    return@execute
-                }
-
-                val assets = json.optJSONArray("assets")
-                var apkUrl: String? = null
-                var apkName = "MStar-SerialTerminal-update.apk"
-                if (assets != null) {
-                    for (i in 0 until assets.length()) {
-                        val asset = assets.getJSONObject(i)
-                        val name = asset.optString("name", "")
-                        if (name.endsWith(".apk", ignoreCase = true)) {
-                            apkUrl = asset.optString("browser_download_url", "")
-                            apkName = name
-                            break
-                        }
-                    }
-                }
-
-                if (apkUrl.isNullOrEmpty()) return@execute
+                if (conn.responseCode != 200) throw Exception("version.json not found (${conn.responseCode})")
+                val json = JSONObject(conn.inputStream.bufferedReader().use { it.readText() })
+                val code = json.getInt("versionCode")
+                val name = json.getString("versionName")
+                val notes = json.optString("notes", "नया अपडेट आया है।")
+                val apkUrl = json.optString("apkUrl", "$base/Tarsem-Led-Repair.apk")
 
                 mainHandler.post {
-                    AlertDialog.Builder(context)
-                        .setTitle("New Update Available (v$tagName)")
-                        .setMessage("Current: v${BuildConfig.VERSION_NAME}\nLatest: v$tagName\n\n$releaseNotes")
-                        .setPositiveButton("Download & Install") { _, _ ->
-                            downloadAndInstallApk(context, apkUrl, apkName)
-                        }
-                        .setNegativeButton("Later", null)
-                        .show()
+                    if (activity.isFinishing || activity.isDestroyed) {
+                        busy = false
+                    } else if (code <= BuildConfig.VERSION_CODE) {
+                        busy = false
+                        if (!silentIfUpToDate) toast(activity, "App is up to date (v${BuildConfig.VERSION_NAME})")
+                    } else if (silentIfUpToDate && code == skippedCode) {
+                        busy = false
+                    } else {
+                        AlertDialog.Builder(activity)
+                            .setTitle("New Update Available (v$name)")
+                            .setMessage("Current: v${BuildConfig.VERSION_NAME}\nLatest: v$name\n\n$notes")
+                            .setPositiveButton("Download & Install") { _, _ ->
+                                downloadAndInstallApk(activity, apkUrl, "Tarsem-Led-Repair.apk")
+                            }
+                            .setNegativeButton("Later") { _, _ -> skippedCode = code }
+                            .setOnDismissListener { busy = false }
+                            .show()
+                    }
                 }
             } catch (e: Exception) {
-                if (!silentIfUpToDate) {
-                    mainHandler.post {
-                        Toast.makeText(context, "Update check failed: ${e.message}", Toast.LENGTH_SHORT).show()
-                    }
+                mainHandler.post {
+                    busy = false
+                    if (!silentIfUpToDate) toast(activity, "Update check failed: ${e.message}")
                 }
             }
         }
+    }
+
+    private fun toast(context: Context, text: String) {
+        Toast.makeText(context, text, Toast.LENGTH_SHORT).show()
     }
 
     @Suppress("DEPRECATION")
@@ -137,6 +112,7 @@ object GitHubUpdater {
                     connectTimeout = 15000
                     readTimeout = 30000
                 }
+                if (conn.responseCode != 200) throw Exception("HTTP ${conn.responseCode}")
                 val fileLength = conn.contentLength
                 conn.inputStream.use { input ->
                     FileOutputStream(outFile).use { output ->
