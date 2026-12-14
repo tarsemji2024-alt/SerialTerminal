@@ -1,4 +1,4 @@
-name: Build & Publish MStar Serial Terminal APK
+name: Build & Publish Signed APK
 
 on:
   push:
@@ -34,27 +34,36 @@ jobs:
         with:
           gradle-version: '8.7'
 
-      - name: Build APK
-        run: gradle assembleDebug --no-configuration-cache
-
-      - name: Rename APK with version
+      - name: Decode Release Keystore
         run: |
-          cp app/build/outputs/apk/debug/app-debug.apk MStar-SerialTerminal-v${{ steps.version.outputs.name }}.apk
+          echo "${{ secrets.KEYSTORE_BASE64 }}" | base64 -d > app/release.jks
+
+      - name: Build Signed Release APK
+        env:
+          RELEASE_STORE_FILE: app/release.jks
+          RELEASE_STORE_PASSWORD: ${{ secrets.STORE_PASSWORD }}
+          RELEASE_KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          RELEASE_KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: gradle assembleRelease --no-configuration-cache
+
+      - name: Rename Signed APK
+        run: |
+          cp app/build/outputs/apk/release/app-release.apk Tasleem-LED-Repair-v${{ steps.version.outputs.name }}.apk
 
       - name: Upload Build Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: MStar-SerialTerminal-v${{ steps.version.outputs.name }}
-          path: MStar-SerialTerminal-v${{ steps.version.outputs.name }}.apk
+          name: Tasleem-LED-Repair-v${{ steps.version.outputs.name }}
+          path: Tasleem-LED-Repair-v${{ steps.version.outputs.name }}.apk
 
       - name: Create or Update GitHub Release
         uses: softprops/action-gh-release@v2
         with:
           tag_name: v${{ steps.version.outputs.name }}
-          name: MStar Serial Terminal v${{ steps.version.outputs.name }}
+          name: तस्लीम एलईडी रिपेयर v${{ steps.version.outputs.name }}
           body: |
-            Automated build for MStar Serial Terminal.
+            Signed release build for तस्लीम एलईडी रिपेयर.
             [VERSION_CODE:${{ steps.version.outputs.code }}]
-          files: MStar-SerialTerminal-v${{ steps.version.outputs.name }}.apk
+          files: Tasleem-LED-Repair-v${{ steps.version.outputs.name }}.apk
           draft: false
           prerelease: false

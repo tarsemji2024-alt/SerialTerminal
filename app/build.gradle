@@ -10,7 +10,7 @@ if (versionPropsFile.exists()) {
 }
 
 def vCode = (versionProps['VERSION_CODE'] ?: "6").toInteger()
-def vName = versionProps['VERSION_NAME'] ?: "6.0"
+def vName = versionProps['VERSION_NAME'] ?: "3.1"
 def ghOwner = versionProps['GITHUB_OWNER'] ?: "tarsemji2024-alt"
 def ghRepo = versionProps['GITHUB_REPO'] ?: "SerialTerminal"
 
@@ -29,6 +29,16 @@ android {
         buildConfigField "String", "GITHUB_REPO", "\"${ghRepo}\""
     }
 
+    signingConfigs {
+        release {
+            def keystorePath = System.getenv("RELEASE_STORE_FILE") ?: "/home/minu/keystores/serialterminal_release.jks"
+            storeFile file(keystorePath)
+            storePassword System.getenv("RELEASE_STORE_PASSWORD") ?: ""
+            keyAlias System.getenv("RELEASE_KEY_ALIAS") ?: "serialterminal_key"
+            keyPassword System.getenv("RELEASE_KEY_PASSWORD") ?: ""
+        }
+    }
+
     buildFeatures {
         buildConfig true
     }
@@ -36,7 +46,7 @@ android {
     buildTypes {
         release {
             minifyEnabled false
-            signingConfig signingConfigs.debug
+            signingConfig signingConfigs.release
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }
         debug {
