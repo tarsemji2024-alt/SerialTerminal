@@ -9,7 +9,7 @@
         android:allowBackup="true"
         android:icon="@drawable/app_icon_photo"
         android:roundIcon="@drawable/app_icon_photo"
-        android:label="तस्लीम एलईडी रिपेयर"
+        android:label="ledtv Repair tool "
         android:supportsRtl="true"
         android:theme="@style/Theme.MaterialComponents.DayNight.NoActionBar">
 
