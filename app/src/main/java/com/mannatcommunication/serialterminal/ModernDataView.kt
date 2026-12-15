@@ -256,13 +256,13 @@ class ModernDataView @JvmOverloads constructor(
             usbConnected = true
         }
 
-        val progressMatcher = Pattern.compile("Writing data at 0x(\d+)x --\s*(\d+)% complete").matcher(latestChunk)
+        val progressMatcher = Pattern.compile("Writing data at 0x([0-9a-fA-F]+)x --\\s*(\\d+)% complete").matcher(latestChunk)
         while (progressMatcher.find()) {
             currentState = BoardState.EMMC_BACKUP_ACTIVE
-            val bytesStr = progressMatcher.group(1) ?: "0"
+            val hexStr = progressMatcher.group(1) ?: "0"
             val pct = progressMatcher.group(2)?.toIntOrNull() ?: 0
             backupPercent = pct.coerceIn(0, 100)
-            val bytesVal = bytesStr.toLongOrNull() ?: 0L
+            val bytesVal = hexStr.toLongOrNull(16) ?: 0L
             backupCopiedGb = bytesVal / (1024.0 * 1024.0 * 1024.0)
         }
 

@@ -86,6 +86,7 @@ class MainActivity : AppCompatActivity() {
         }
         findViewById<Button>(R.id.btn_demo_console).setOnClickListener {
             modernDataView.appendSerialData(SampleSerialLogs.STATE_4_CONSOLE_MODE)
+            modernDataView.showCommandModeNotification()
         }
         findViewById<Button>(R.id.btn_demo_backup).setOnClickListener {
             modernDataView.appendSerialData(SampleSerialLogs.STATE_5_EMMC_TO_USB_BACKUP)
