@@ -79,7 +79,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           TAG_NAME: v${{ steps.version.outputs.name }}
-          RELEASE_TITLE: "Tarsem jakhadv${{ steps.version.outputs.name }}"
+          RELEASE_TITLE: "Tarsem jakhad v${{ steps.version.outputs.name }}"
           V_CODE: ${{ steps.version.outputs.code }}
           APK_PATH: ${{ steps.apk.outputs.file }}
         run: |

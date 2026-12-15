@@ -3,6 +3,10 @@ plugins {
     id 'org.jetbrains.kotlin.android'
 }
 
+// version.properties ही एकमात्र जगह है जहाँ से version आता है (bump_version.sh इसे बदलता है)
+def versionProps = new Properties()
+rootProject.file('version.properties').withInputStream { versionProps.load(it) }
+
 android {
     namespace 'com.tarsem.serialterminal'
     compileSdk 34
@@ -11,8 +15,35 @@ android {
         applicationId "com.tarsem.serialterminal"
         minSdk 24
         targetSdk 34
-        versionCode 53
-        versionName "5.3"
+        versionCode versionProps['VERSION_CODE'].trim().toInteger()
+        versionName versionProps['VERSION_NAME'].trim()
+
+        buildConfigField "String", "GITHUB_OWNER", "\"tarsemji2024-alt\""
+        buildConfigField "String", "GITHUB_REPO", "\"SerialTerminal\""
+    }
+
+    buildFeatures {
+        buildConfig true
+    }
+
+    signingConfigs {
+        release {
+            def storePath = System.getenv("RELEASE_STORE_FILE")
+            if (storePath) {
+                storeFile rootProject.file(storePath)
+                storePassword System.getenv("RELEASE_STORE_PASSWORD")
+                keyAlias System.getenv("RELEASE_KEY_ALIAS")
+                keyPassword System.getenv("RELEASE_KEY_PASSWORD")
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            // GitHub Actions में keystore मिलती है; लोकल बिल्ड में debug key से साइन होगा
+            signingConfig System.getenv("RELEASE_STORE_FILE") ? signingConfigs.release : signingConfigs.debug
+        }
     }
 
     compileOptions {

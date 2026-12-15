@@ -367,10 +367,12 @@ class MainActivity : AppCompatActivity(), SerialInputOutputManager.Listener {
         }
         val driver = availableDrivers[0]
         val device = driver.device
-        if (!manager.hasPermission(device as UsbDevice)) {
+        if (!manager.hasPermission(device)) {
             val flags = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) PendingIntent.FLAG_MUTABLE else 0
-            val permissionIntent = PendingIntent.getBroadcast(this, 0, Intent(ACTION_USB_PERMISSION), flags)
-            manager.requestPermission(device as UsbDevice, permissionIntent)
+            val permissionIntent = PendingIntent.getBroadcast(
+                this, 0, Intent(ACTION_USB_PERMISSION).setPackage(packageName), flags
+            )
+            manager.requestPermission(device, permissionIntent)
         } else {
             connectToDevice(device)
         }
@@ -440,6 +442,10 @@ class MainActivity : AppCompatActivity(), SerialInputOutputManager.Listener {
 
     private fun appendTerminal(text: String) {
         tvTerminal.append(text)
+        if (tvTerminal.length() > 200_000) {
+            val editable = tvTerminal.editableText
+            if (editable != null) editable.delete(0, 100_000)
+        }
         scrollTerminal.post {
             scrollTerminal.fullScroll(View.FOCUS_DOWN)
         }
