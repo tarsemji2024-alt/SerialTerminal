@@ -4,18 +4,18 @@
     android:layout_height="match_parent"
     android:background="#0B132B">
 
-    &lt;LinearLayout
+    <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical">
 
-        &lt;com.mannatcommunication.serialterminal.ModernDataView
+        <com.mannatcommunication.serialterminal.ModernDataView
             android:id="@+id/modern_data_view"
             android:layout_width="match_parent"
             android:layout_height="wrap_content" />
 
-        &lt;!-- Auto-Hold ENTER Control Section -->
-        &lt;LinearLayout
+        <!-- Auto-Hold ENTER Control Section -->
+        <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
@@ -23,7 +23,7 @@
             android:paddingTop="4dp"
             android:paddingBottom="8dp">
 
-            &lt;Button
+            <Button
                 android:id="@+id/btn_enter_hold"
                 android:layout_width="match_parent"
                 android:layout_height="52dp"
@@ -32,7 +32,7 @@
                 android:textColor="#FFFFFF"
                 android:textStyle="bold" />
 
-            &lt;TextView
+            <TextView
                 android:id="@+id/tv_hold_status"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -40,16 +40,16 @@
                 android:text="टिप: कंसोल पकड़ने के लिए ENTER बटन को दबाकर रखें (Hold)"
                 android:textColor="#93C5FD"
                 android:textSize="12sp" />
-        &lt;/LinearLayout>
+        </LinearLayout>
 
-        &lt;!-- Quick State Test Buttons (All 5 Recorded Models) -->
-        &lt;LinearLayout
+        <!-- Quick State Test Buttons (All 5 Recorded Models) -->
+        <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
             android:padding="12dp">
 
-            &lt;TextView
+            <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginBottom="8dp"
@@ -58,35 +58,35 @@
                 android:textSize="12sp"
                 android:textStyle="bold" />
 
-            &lt;Button
+            <Button
                 android:id="@+id/btn_demo_standby"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:text="1. AC_ON Standby (PM51 run ok)" />
 
-            &lt;Button
+            <Button
                 android:id="@+id/btn_demo_led_start"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:text="2. LED Start (Power On • Full HD • Backlight On)" />
 
-            &lt;Button
+            <Button
                 android:id="@+id/btn_demo_power_down"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:text="3. Power Down (Button Off • STR Refresh)" />
 
-            &lt;Button
+            <Button
                 android:id="@+id/btn_demo_console"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="4. Console Mode (&lt;&lt; MStar >># + 5s Banner)" />
+                android:text="4. Console Mode (&lt;&lt; MStar &gt;&gt;# + 5s Banner)" />
 
-            &lt;Button
+            <Button
                 android:id="@+id/btn_demo_backup"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:text="5. eMMC to USB Backup (100% • 15,269,880 Blocks)" />
-        &lt;/LinearLayout>
-    &lt;/LinearLayout>
-&lt;/ScrollView>
+        </LinearLayout>
+    </LinearLayout>
+</ScrollView>
