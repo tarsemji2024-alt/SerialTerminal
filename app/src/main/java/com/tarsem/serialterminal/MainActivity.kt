@@ -1,5 +1,8 @@
 package com.tarsem.serialterminal
 
+import com.tarsem.serialterminal.R
+import com.tarsem.serialterminal.BuildConfig
+
 import android.annotation.SuppressLint
 import android.app.PendingIntent
 import android.content.BroadcastReceiver
@@ -364,10 +367,10 @@ class MainActivity : AppCompatActivity(), SerialInputOutputManager.Listener {
         }
         val driver = availableDrivers[0]
         val device = driver.device
-        if (!manager.hasPermission(device)) {
+        if (!manager.hasPermission(device as UsbDevice)) {
             val flags = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) PendingIntent.FLAG_MUTABLE else 0
             val permissionIntent = PendingIntent.getBroadcast(this, 0, Intent(ACTION_USB_PERMISSION), flags)
-            manager.requestPermission(device, permissionIntent)
+            manager.requestPermission(device as UsbDevice, permissionIntent)
         } else {
             connectToDevice(device)
         }

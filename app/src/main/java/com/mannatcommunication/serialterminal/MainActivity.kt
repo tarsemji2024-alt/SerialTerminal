@@ -1,4 +1,11 @@
-package com.mannatcommunication.serialterminal
+package com.tarsem.serialterminal
+import android.hardware.usb.UsbDevice
+import com.hoho.android.usbserial.util.SerialInputOutputManager
+import com.hoho.android.usbserial.driver.UsbSerialProber
+import com.hoho.android.usbserial.driver.UsbSerialPort
+
+import com.tarsem.serialterminal.R
+import com.tarsem.serialterminal.BuildConfig
 
 import android.graphics.Color
 import android.os.Bundle
