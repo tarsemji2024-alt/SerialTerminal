@@ -163,6 +163,7 @@ class MainActivity : AppCompatActivity(), SerialInputOutputManager.Listener {
         tvHoldTimer = findViewById(R.id.tvHoldTimer)
         tvAppVersion = findViewById(R.id.tvAppVersion)
         scrollTerminal = findViewById(R.id.scrollTerminal)
+        ModernDataView(this, tvTerminal, scrollTerminal) { sendCommandString(it) }
         spinnerBaud = findViewById(R.id.spinnerBaud)
         etCommand = findViewById(R.id.etCommand)
         btnConnect = findViewById(R.id.btnConnect)
