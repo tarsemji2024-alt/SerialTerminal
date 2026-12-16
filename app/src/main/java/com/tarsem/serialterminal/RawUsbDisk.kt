@@ -125,7 +125,7 @@ class RawUsbDisk(private val manager: UsbManager, val device: UsbDevice) {
         blocks = last + 1
     }
 
-    /** lba से count सेक्टर out[off..] में पढ़ता है; सफल हो तो true */
+    /** lba से count सेक्टर आउटपुट बफर में पढ़ता है; सफल होने पर true */
     @Synchronized
     fun readSectors(lba: Long, count: Int, out: ByteArray, off: Int): Boolean {
         if (count <= 0 || count > 0xFFFF) return false

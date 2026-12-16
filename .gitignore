@@ -2,3 +2,8 @@
 *.keystore
 *.b64
 app/release.jks
+
+# Local Gradle and Android build files
+.gradle/
+**/build/
+local.properties
