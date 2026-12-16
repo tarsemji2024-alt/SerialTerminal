@@ -63,7 +63,10 @@
                 android:layout_height="44dp"
                 android:layout_weight="1"
                 android:text="MStar"
-                android:textAllCaps="false" />
+                android:textAllCaps="false"
+                android:paddingStart="2dp"
+                android:paddingEnd="2dp"
+                android:textSize="11sp" />
 
             <Button
                 android:id="@+id/btnUsbStart"
@@ -71,7 +74,21 @@
                 android:layout_height="44dp"
                 android:layout_weight="1"
                 android:text="USB Start"
-                android:textAllCaps="false" />
+                android:textAllCaps="false"
+                android:paddingStart="2dp"
+                android:paddingEnd="2dp"
+                android:textSize="11sp" />
+
+            <Button
+                android:id="@+id/btnUsbRead"
+                android:layout_width="0dp"
+                android:layout_height="44dp"
+                android:layout_weight="1"
+                android:paddingStart="2dp"
+                android:paddingEnd="2dp"
+                android:text="USB Read"
+                android:textAllCaps="false"
+                android:textSize="11sp" />
 
             <Button
                 android:id="@+id/btnClearTop"
@@ -79,7 +96,10 @@
                 android:layout_height="44dp"
                 android:layout_weight="1"
                 android:text="Clear"
-                android:textAllCaps="false" />
+                android:textAllCaps="false"
+                android:paddingStart="2dp"
+                android:paddingEnd="2dp"
+                android:textSize="11sp" />
 
             <Button
                 android:id="@+id/btnCheckUpdate"
@@ -87,7 +107,10 @@
                 android:layout_height="44dp"
                 android:layout_weight="1"
                 android:text="Update"
-                android:textAllCaps="false" />
+                android:textAllCaps="false"
+                android:paddingStart="2dp"
+                android:paddingEnd="2dp"
+                android:textSize="11sp" />
         </LinearLayout>
 
         <HorizontalScrollView

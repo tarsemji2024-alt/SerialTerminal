@@ -1,0 +1,225 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#0B132B"
+    android:fillViewport="true">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="12dp">
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="USB Read"
+            android:textColor="#FFFFFF"
+            android:textSize="22sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="पेन ड्राइव में रखा eMMC बैकअप पढ़कर .img फ़ाइल बनाता है"
+            android:textColor="#94A3B8"
+            android:textSize="13sp" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:background="#3A2E00"
+            android:padding="10dp"
+            android:text="⚠ फ़ोन या कंप्यूटर पेन ड्राइव पर &quot;Format&quot; माँगे तो कभी मत दबाइए, बैकअप मिट जाएगा।\nयह ऐप पेन ड्राइव से सिर्फ़ पढ़ता है, उस पर कुछ नहीं लिखता।"
+            android:textColor="#FBBF24"
+            android:textSize="12sp" />
+
+        <!-- ① -->
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:text="① USB पेन ड्राइव"
+            android:textColor="#38BDF8"
+            android:textSize="15sp"
+            android:textStyle="bold" />
+
+        <Button
+            android:id="@+id/btnDetect"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:backgroundTint="#1D4ED8"
+            android:text="USB DETECT"
+            android:textColor="#FFFFFF"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/tvDriveInfo"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:text="पेन ड्राइव OTG से लगाइए, फिर USB DETECT दबाइए।"
+            android:textColor="#E2E8F0"
+            android:textSize="13sp" />
+
+        <!-- ② -->
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:text="② कितने सेक्टर पढ़ने हैं"
+            android:textColor="#38BDF8"
+            android:textSize="15sp"
+            android:textStyle="bold" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal">
+
+            <EditText
+                android:id="@+id/etStart"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:hint="शुरुआती सेक्टर"
+                android:inputType="text"
+                android:text="0"
+                android:textColor="#FFFFFF"
+                android:textColorHint="#64748B" />
+
+            <EditText
+                android:id="@+id/etCount"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="8dp"
+                android:layout_weight="1"
+                android:hint="कुल सेक्टर"
+                android:inputType="text"
+                android:textColor="#FFFFFF"
+                android:textColorHint="#64748B" />
+        </LinearLayout>
+
+        <Button
+            android:id="@+id/btnWhole"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="पूरी ड्राइव"
+            android:textAllCaps="false" />
+
+        <TextView
+            android:id="@+id/tvRangeHint"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="दशमलव (15269880) या hex (0xE8FFF8 या E8FFF8h) दोनों चलेंगे। कुल सेक्टर खाली छोड़ें तो पूरी ड्राइव पढ़ी जाएगी।"
+            android:textColor="#94A3B8"
+            android:textSize="12sp" />
+
+        <CheckBox
+            android:id="@+id/cbHash"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="पूरा होने पर SHA-256 निकालो (फ़ाइल की जाँच के लिए)"
+            android:textColor="#E2E8F0"
+            android:textSize="13sp" />
+
+        <!-- ③ -->
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:text="③ फ़ाइल कहाँ सेव करनी है"
+            android:textColor="#38BDF8"
+            android:textSize="15sp"
+            android:textStyle="bold" />
+
+        <Button
+            android:id="@+id/btnSave"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Save Location..."
+            android:textAllCaps="false" />
+
+        <TextView
+            android:id="@+id/tvSaveName"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:text="अभी कोई जगह नहीं चुनी।"
+            android:textColor="#E2E8F0"
+            android:textSize="13sp" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="पेन ड्राइव में ही सेव मत कीजिए। फ़ोन में पढ़े जाने वाले डेटा जितनी खाली जगह चाहिए।"
+            android:textColor="#94A3B8"
+            android:textSize="12sp" />
+
+        <!-- START / STOP -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:orientation="horizontal">
+
+            <Button
+                android:id="@+id/btnStart"
+                android:layout_width="0dp"
+                android:layout_height="52dp"
+                android:layout_weight="2"
+                android:backgroundTint="#00B894"
+                android:text="▶ START READ"
+                android:textColor="#FFFFFF"
+                android:textStyle="bold" />
+
+            <Button
+                android:id="@+id/btnStop"
+                android:layout_width="0dp"
+                android:layout_height="52dp"
+                android:layout_marginStart="8dp"
+                android:layout_weight="1"
+                android:backgroundTint="#D63031"
+                android:enabled="false"
+                android:text="■ रोकें"
+                android:textColor="#FFFFFF"
+                android:textStyle="bold" />
+        </LinearLayout>
+
+        <ProgressBar
+            android:id="@+id/progress"
+            style="?android:attr/progressBarStyleHorizontal"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:max="1000" />
+
+        <TextView
+            android:id="@+id/tvPercent"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="0.0%"
+            android:textColor="#FFFFFF"
+            android:textSize="18sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/tvStats"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:textColor="#E2E8F0"
+            android:textSize="13sp" />
+
+        <TextView
+            android:id="@+id/tvResult"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:paddingBottom="24dp"
+            android:textColor="#E2E8F0"
+            android:textIsSelectable="true"
+            android:textSize="13sp" />
+    </LinearLayout>
+</ScrollView>
