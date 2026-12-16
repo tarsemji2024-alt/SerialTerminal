@@ -186,7 +186,7 @@ class MainActivity : AppCompatActivity(), SerialInputOutputManager.Listener {
 
 
         findViewById<Button>(R.id.btnUsbRead).setOnClickListener {
-            startActivity(Intent(this, UsbReadActivity::class.java))
+            startActivity(Intent(this, ToolsActivity::class.java))
         }
 
         findViewById<Button>(R.id.btnPartitionCutter).setOnClickListener {

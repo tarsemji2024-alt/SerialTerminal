@@ -37,10 +37,16 @@ class Ext4ExplorerActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         val root = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(24, 24, 24, 24) }
-        val open = Button(this).apply { text = "पार्टिशन .bin खोलें"; setOnClickListener { if (!busy) openImage.launch(arrayOf("*/*")) } }
+        val open = Button(this).apply { text = "Mount (.bin खोलें)"; setOnClickListener { if (!busy) openImage.launch(arrayOf("*/*")) } }
         status = TextView(this).apply { text = "पहले इमेज की एक कॉपी बनाएँ, फिर कॉपी खोलें।" }
         listView = ListView(this)
         root.addView(open)
+        root.addView(Button(this).apply {
+            text = "Unmount (बंद करें)"
+            setOnClickListener {
+                if (!busy) { image = null; selected = null; items = listOf(); listView.adapter = null; path.clear(); path.add(2L); status.text = "Unmount हो गया" }
+            }
+        })
         root.addView(status)
         root.addView(listView, LinearLayout.LayoutParams(-1, 0, 1f))
         setContentView(root)
