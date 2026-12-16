@@ -83,6 +83,9 @@ class PartitionCutterActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_partition_cutter)
+        findViewById<android.view.View>(R.id.btnOpenExplorer).setOnClickListener {
+            startActivity(android.content.Intent(this, Ext4ExplorerActivity::class.java))
+        }
         tvImage = findViewById(R.id.tvPartitionImage)
         tvCount = findViewById(R.id.tvPartitionCount)
         tvStatus = findViewById(R.id.tvPartitionStatus)
