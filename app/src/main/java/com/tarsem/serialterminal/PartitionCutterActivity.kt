@@ -25,13 +25,8 @@ import kotlin.concurrent.thread
 /**
  * Partition Cutter screen.
  *
- * Supports standard MBR primary partition entries and GPT partition tables.
- * It reads partition metadata from the imported image and exports selected byte ranges
- * into separate .bin files. It never writes to the source image.
- *
- * Note: extended MBR/logical partitions and vendor-specific partition formats are not
- * currently decoded. Verify output against the supplied PartitionCutter.exe before
- * relying on it for important backups.
+ * MStar, MBR (primary) और GPT पार्टिशन टेबल पढ़ता है, और चुने हुए पार्टिशन को
+ * अलग .bin फाइलों में सेव करता है। Source image पर कभी कुछ नहीं लिखता।
  */
 class PartitionCutterActivity : AppCompatActivity() {
 
@@ -60,6 +55,7 @@ class PartitionCutterActivity : AppCompatActivity() {
     private var partitions: List<Partition> = emptyList()
     private val selected = linkedSetOf<Int>()
     private var selectionConfirmed = false
+    private var imageSize = 0L
 
     private val pickImage = registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri != null) {
@@ -137,12 +133,14 @@ class PartitionCutterActivity : AppCompatActivity() {
                     partitions = found
                     renderPartitions()
                     tvCount.text = "${found.size} Partition"
-                    tvStatus.text = if (found.isEmpty()) {
-                        "कोई मान्य MBR/GPT पार्टिशन नहीं मिला।"
-                    } else {
-                        "${found.size} पार्टिशन मिले। जरूरी पार्टिशन मैन्युअली चुनें।"
+                    val usable = found.count { isComplete(it) }
+                    tvStatus.text = when {
+                        found.isEmpty() -> "कोई पार्टिशन नहीं मिला।"
+                        usable == 0 -> "${found.size} पार्टिशन की सूची मिली, पर इस फाइल में उनका डेटा नहीं है। पूरा eMMC डंप चुनें।"
+                        usable < found.size -> "${found.size} में से $usable पार्टिशन इस इमेज में पूरे हैं। जरूरी पार्टिशन चुनें।"
+                        else -> "${found.size} पार्टिशन मिले। जरूरी पार्टिशन मैन्युअली चुनें।"
                     }
-                    btnSaveSelection.isEnabled = found.isNotEmpty()
+                    btnSaveSelection.isEnabled = usable > 0
                 }
             } catch (e: Exception) {
                 runOnUiThread {
@@ -166,10 +164,12 @@ class PartitionCutterActivity : AppCompatActivity() {
                 text = "${p.name}  •  ${p.sizeLabel}"
                 textSize = 16f
                 setTextColor(0xFFF2F7FF.toInt())
+                isEnabled = isComplete(p)
                 buttonTintList = android.content.res.ColorStateList.valueOf(0xFF18C9F0.toInt())
             }
             val detail = TextView(this).apply {
-                text = "${p.type}   |   Offset: ${p.offsetLabel}   |   Start LBA: ${p.startLba}   |   Sectors: ${p.sectors}"
+                text = "${p.type}   |   Offset: ${p.offsetLabel}   |   Start LBA: ${p.startLba}   |   Sectors: ${p.sectors}" +
+                    if (isComplete(p)) "" else "\nइस इमेज में इसका पूरा डेटा नहीं है"
                 textSize = 12f
                 setTextColor(0xFFAAC4E2.toInt())
                 setPadding(dp(34), 0, 0, 0)
@@ -180,6 +180,8 @@ class PartitionCutterActivity : AppCompatActivity() {
         }
     }
 
+    private fun isComplete(p: Partition) = p.offsetBytes + p.sizeBytes <= imageSize
+
     private fun parsePartitions(uri: Uri): List<Partition> {
         val pfd = contentResolver.openFileDescriptor(uri, "r")
             ?: throw IllegalStateException("फाइल खुल नहीं सकी")
@@ -187,17 +189,35 @@ class PartitionCutterActivity : AppCompatActivity() {
             FileInputStream(it.fileDescriptor).channel.use { channel ->
                 val fileSize = channel.size()
                 if (fileSize < 512) throw IllegalArgumentException("इमेज 512 bytes से छोटी है")
-                val first = readAt(channel, 0, minOf(2 * 1024 * 1024L, fileSize).toInt())
-                val signature = u16(first, 510)
-                if (signature != 0xAA55) throw IllegalArgumentException("MBR signature नहीं मिला")
+                val first = readAt(channel, 0, minOf(16 * 1024 * 1024L, fileSize).toInt())
+                imageSize = fileSize
 
-                // Protective MBR (type EE) indicates GPT; otherwise parse MBR entries.
-                val protective = (0 until 4).any { (first[446 + it * 16 + 4].toInt() and 0xFF) == 0xEE }
-                if (protective && fileSize >= 1024) {
-                    val gpt = parseGpt(channel, fileSize)
-                    if (gpt.isNotEmpty()) return gpt
+                // MStar टेबल में MBR का 55 AA निशान नहीं होता, इसलिए इसे पहले जाँचें।
+                val mstar = MStarPartitionTable.parse(first)
+                if (mstar.isNotEmpty()) {
+                    return mstar.map {
+                        Partition(it.name, "MStar", it.startSector, it.sectors, MStarPartitionTable.SECTOR)
+                    }
                 }
-                return parseMbr(first, fileSize)
+
+                if (u16(first, 510) == 0xAA55) {
+                    // Protective MBR (type EE) indicates GPT; otherwise parse MBR entries.
+                    val protective = (0 until 4).any { (first[446 + it * 16 + 4].toInt() and 0xFF) == 0xEE }
+                    if (protective && fileSize >= 1024) {
+                        val gpt = parseGpt(channel, fileSize)
+                        if (gpt.isNotEmpty()) return gpt
+                    }
+                    val mbr = parseMbr(first, fileSize)
+                    if (mbr.isNotEmpty() && !protective) return mbr
+                }
+
+                val byName = NamePartitionDetector.detect(first)
+                if (byName.isNotEmpty()) {
+                    return byName.map {
+                        Partition(it.name, "नाम से पहचाना (जाँच लें)", it.startSector, it.sectors, MStarPartitionTable.SECTOR)
+                    }
+                }
+                throw IllegalArgumentException("पार्टिशन टेबल नहीं मिली")
             }
         }
     }
@@ -297,7 +317,8 @@ class PartitionCutterActivity : AppCompatActivity() {
             } catch (e: Exception) {
                 runOnUiThread {
                     btnSaveLocation.isEnabled = true
-                    tvStatus.text = "सेव नहीं हो सका: ${e.message}"
+                    tvStatus.text = "सेव नहीं हो सका: ${e.message}" +
+                        if (snapshot.any { it.sizeBytes >= 4294967296L }) "\n4 GB या बड़ा पार्टिशन FAT32 कार्ड/पेनड्राइव पर सेव नहीं होता।" else ""
                     toast("Partition export असफल रहा।")
                 }
             }
