@@ -15,7 +15,6 @@ import android.os.ParcelFileDescriptor
 import android.provider.OpenableColumns
 import android.view.WindowManager
 import android.widget.Button
-import android.widget.CheckBox
 import android.widget.EditText
 import android.widget.ProgressBar
 import android.widget.TextView
@@ -46,14 +45,10 @@ class UsbReadActivity : AppCompatActivity() {
 
     private lateinit var usbManager: UsbManager
     private lateinit var btnDetect: Button
-    private lateinit var btnWhole: Button
     private lateinit var btnSave: Button
-    private lateinit var btnStart: Button
     private lateinit var btnStop: Button
     private lateinit var etStart: EditText
     private lateinit var etCount: EditText
-    private lateinit var cbHash: CheckBox
-    private lateinit var tvDriveInfo: TextView
     private lateinit var tvSaveName: TextView
     private lateinit var tvPercent: TextView
     private lateinit var tvStats: TextView
@@ -71,7 +66,8 @@ class UsbReadActivity : AppCompatActivity() {
             val uri = res.data?.data
             if (uri != null) {
                 saveUri = uri
-                tvSaveName.text = "सेव होगी: " + displayName(uri)
+                tvSaveName.text = displayName(uri)
+                startRead()
             }
         }
     }
@@ -84,7 +80,10 @@ class UsbReadActivity : AppCompatActivity() {
                     if (device != null && intent.getBooleanExtra(UsbManager.EXTRA_PERMISSION_GRANTED, false)) {
                         openDisk(device)
                     } else {
-                        showInfo("USB की अनुमति नहीं मिली। फिर से USB DETECT दबाइए और Allow कीजिए।")
+                        runOnUiThread {
+                            btnDetect.text = "USB DETECT"
+                            Toast.makeText(this@UsbReadActivity, "USB अनुमति नहीं मिली। दोबारा Detect करके Allow करें।", Toast.LENGTH_LONG).show()
+                        }
                     }
                 }
                 UsbManager.ACTION_USB_DEVICE_DETACHED -> {
@@ -94,7 +93,10 @@ class UsbReadActivity : AppCompatActivity() {
                         detached = true
                         current.close()
                         disk = null
-                        showInfo("✖ पेन ड्राइव निकल गई।")
+                        runOnUiThread {
+                            btnDetect.text = "USB DETECT"
+                            Toast.makeText(this@UsbReadActivity, "पेन ड्राइव निकल गई", Toast.LENGTH_LONG).show()
+                        }
                     }
                 }
             }
@@ -116,14 +118,10 @@ class UsbReadActivity : AppCompatActivity() {
         usbManager = getSystemService(Context.USB_SERVICE) as UsbManager
 
         btnDetect = findViewById(R.id.btnDetect)
-        btnWhole = findViewById(R.id.btnWhole)
         btnSave = findViewById(R.id.btnSave)
-        btnStart = findViewById(R.id.btnStart)
         btnStop = findViewById(R.id.btnStop)
         etStart = findViewById(R.id.etStart)
         etCount = findViewById(R.id.etCount)
-        cbHash = findViewById(R.id.cbHash)
-        tvDriveInfo = findViewById(R.id.tvDriveInfo)
         tvSaveName = findViewById(R.id.tvSaveName)
         tvPercent = findViewById(R.id.tvPercent)
         tvStats = findViewById(R.id.tvStats)
@@ -141,16 +139,15 @@ class UsbReadActivity : AppCompatActivity() {
         }
 
         btnDetect.setOnClickListener { detect() }
-        btnWhole.setOnClickListener {
-            etStart.setText("0")
-            etCount.setText("")
-        }
         btnSave.setOnClickListener { chooseSaveLocation() }
-        btnStart.setOnClickListener { startRead() }
         btnStop.setOnClickListener {
             stopRequested = true
             btnStop.isEnabled = false
+            btnStop.text = "रोक रहे हैं…"
         }
+        findViewById<android.view.View>(R.id.warningCard).postDelayed({
+            findViewById<android.view.View>(R.id.warningCard).visibility = android.view.View.GONE
+        }, 10_000L)
     }
 
     override fun onDestroy() {
@@ -185,10 +182,12 @@ class UsbReadActivity : AppCompatActivity() {
         if (running) return
         val list = usbManager.deviceList.values.filter { RawUsbDisk.isMassStorage(it) }
         if (list.isEmpty()) {
-            showInfo("कोई USB पेन ड्राइव नहीं मिली। OTG से लगाइए, फिर दोबारा USB DETECT दबाइए।")
+            btnDetect.text = "USB DETECT  ·  पेन ड्राइव नहीं मिली"
+            Toast.makeText(this, "OTG से पेन ड्राइव लगाकर फिर Detect दबाएँ", Toast.LENGTH_LONG).show()
             return
         }
         val device = list[0]
+        btnDetect.text = "USB कनेक्ट हो रही है…"
         if (usbManager.hasPermission(device)) {
             openDisk(device)
         } else {
@@ -197,12 +196,12 @@ class UsbReadActivity : AppCompatActivity() {
                 this, 1, Intent(ACTION_READ_PERMISSION).setPackage(packageName), flags
             )
             usbManager.requestPermission(device, pi)
-            showInfo("USB की अनुमति माँगी गई है, Allow दबाइए।")
+            Toast.makeText(this, "USB अनुमति के लिए Allow दबाएँ", Toast.LENGTH_SHORT).show()
         }
     }
 
     private fun openDisk(device: UsbDevice) {
-        showInfo("ड्राइव खुल रही है…")
+        runOnUiThread { btnDetect.text = "USB खुल रही है…" }
         Thread {
             try {
                 disk?.close()
@@ -212,31 +211,42 @@ class UsbReadActivity : AppCompatActivity() {
                 d.open()
                 disk = d
                 val gib = d.blocks.toDouble() * d.blockSize / (1024.0 * 1024.0 * 1024.0)
-                val name = (try {
-                    device.productName
-                } catch (e: Exception) {
-                    null
-                }) ?: "USB Storage"
-                val text = String.format(
-                    Locale.US,
-                    "✔ %s\nकुल सेक्टर: %d (0x%X)   •   1 सेक्टर = %d बाइट\nसाइज़: %.2f GiB",
-                    name, d.blocks, d.blocks, d.blockSize, gib
-                )
-                runOnUiThread { showInfo(text) }
+                val name = (try { device.productName } catch (_: Exception) { null })
+                    ?.takeIf { it.isNotBlank() } ?: "USB Storage"
+                val sizeText = if (gib >= 1.0) String.format(Locale.US, "%.1f GB", gib)
+                    else String.format(Locale.US, "%.0f MB", gib * 1024.0)
+                runOnUiThread {
+                    btnDetect.text = "✓  $name  ·  $sizeText"
+                    btnDetect.contentDescription = "USB detected: $name, $sizeText"
+                }
             } catch (e: Exception) {
                 val msg = e.message ?: e.toString()
-                runOnUiThread { showInfo("✖ $msg") }
+                runOnUiThread {
+                    btnDetect.text = "USB DETECT"
+                    Toast.makeText(this, "USB नहीं खुली: $msg", Toast.LENGTH_LONG).show()
+                }
             }
         }.start()
-    }
-
-    private fun showInfo(text: String) {
-        tvDriveInfo.text = text
     }
 
     // ---------- ③ Save Location ----------
 
     private fun chooseSaveLocation() {
+        if (disk == null) {
+            Toast.makeText(this, "पहले USB DETECT दबाकर पेन ड्राइव चुनें", Toast.LENGTH_SHORT).show()
+            return
+        }
+        val startValue = parseNum(etStart.text.toString())
+        val countValue = parseNum(etCount.text.toString())
+        if (startValue == null || startValue < 0 || countValue == null || countValue <= 0) {
+            Toast.makeText(this, "शुरुआती और कुल सेक्टर की सही संख्या भरें", Toast.LENGTH_LONG).show()
+            return
+        }
+        val capacity = disk?.blocks ?: 0L
+        if (startValue >= capacity || countValue > capacity - startValue) {
+            Toast.makeText(this, "चुनी गई सेक्टर रेंज पेन ड्राइव की क्षमता से बाहर है", Toast.LENGTH_LONG).show()
+            return
+        }
         val stamp = SimpleDateFormat("yyyyMMdd_HHmm", Locale.US).format(Date())
         val intent = Intent(Intent.ACTION_CREATE_DOCUMENT).apply {
             addCategory(Intent.CATEGORY_OPENABLE)
@@ -322,12 +332,14 @@ class UsbReadActivity : AppCompatActivity() {
         detached = false
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         setControlsEnabled(false)
-        tvResult.text = "⏳ पढ़ना चल रहा है… फ़ोन और पेन ड्राइव बंद मत कीजिए।"
+        tvResult.text = "रीडिंग चल रही है…"
         progress.progress = 0
         tvPercent.text = "0.0%"
-        val wantHash = cbHash.isChecked
-
-        Thread { readLoop(d, uri, start, total, wantHash) }.start()
+        btnStop.visibility = android.view.View.VISIBLE
+        btnStop.isEnabled = true
+        btnStop.text = "■ रोकें"
+        tvStats.text = "रीडिंग शुरू हो रही है…"
+        Thread { readLoop(d, uri, start, total, true) }.start()
     }
 
     private fun readLoop(d: RawUsbDisk, uri: Uri, start: Long, total: Long, wantHash: Boolean) {
@@ -454,20 +466,23 @@ class UsbReadActivity : AppCompatActivity() {
             .append(")   •   समय: ").append(fmtTime(seconds))
         if (bad > 0) sb.append("\n⚠ ").append(bad).append(" ख़राब सेक्टर पढ़े नहीं जा सके, उनकी जगह zero भरा गया।")
         if (hashHex != null) sb.append("\nSHA-256: ").append(hashHex)
-        tvResult.text = sb.toString()
-        if (error == null && !stopRequested) {
-            Toast.makeText(this, "पढ़ना पूरा हुआ", Toast.LENGTH_LONG).show()
-        }
+        val report = sb.toString()
+        tvResult.text = if (error == null && !stopRequested) "✓ बैकअप पूरा हुआ" else "रीडिंग पूरी नहीं हुई"
+        btnStop.visibility = android.view.View.GONE
+        btnStop.text = "■ रोकें"
+        AlertDialog.Builder(this)
+            .setTitle(if (error == null && !stopRequested) "USB बैकअप रिपोर्ट" else "रीडिंग रिपोर्ट")
+            .setMessage(report)
+            .setPositiveButton("OK", null)
+            .setCancelable(false)
+            .show()
     }
 
     private fun setControlsEnabled(enabled: Boolean) {
         btnDetect.isEnabled = enabled
-        btnWhole.isEnabled = enabled
         btnSave.isEnabled = enabled
-        btnStart.isEnabled = enabled
         etStart.isEnabled = enabled
         etCount.isEnabled = enabled
-        cbHash.isEnabled = enabled
         btnStop.isEnabled = !enabled
     }
 
