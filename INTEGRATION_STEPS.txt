@@ -1,0 +1,26 @@
+PARTITION CUTTER INTEGRATION
+
+1) Copy/replace these files into your project:
+   app/src/main/java/com/tarsem/serialterminal/MainActivity.kt
+   app/src/main/res/layout/activity_main.xml
+
+2) Copy these new files:
+   app/src/main/java/com/tarsem/serialterminal/PartitionCutterActivity.kt
+   app/src/main/res/layout/activity_partition_cutter.xml
+   app/src/main/res/drawable/bg_partition_card.xml
+   app/src/main/res/drawable/bg_partition_icon.xml
+   app/src/main/res/drawable/bg_partition_count.xml
+   app/src/main/res/drawable/bg_partition_row.xml
+
+3) In app/src/main/AndroidManifest.xml, inside <application>, add:
+   <activity
+       android:name=".PartitionCutterActivity"
+       android:exported="false"
+       android:label="Partition Maker" />
+
+4) Build:
+   ./gradlew assembleDebug
+
+The PARTITION button is inserted immediately after USB Read. The existing USB Read
+listener and other MainActivity logic are preserved. This integration has not been
+built against your complete project here; send any Gradle/Kotlin error output for fixes.

@@ -189,6 +189,10 @@ class MainActivity : AppCompatActivity(), SerialInputOutputManager.Listener {
             startActivity(Intent(this, UsbReadActivity::class.java))
         }
 
+        findViewById<Button>(R.id.btnPartitionCutter).setOnClickListener {
+            startActivity(Intent(this, PartitionCutterActivity::class.java))
+        }
+
         findViewById<Button>(R.id.btnCheckUpdate).setOnClickListener {
             Toast.makeText(this, "Checking GitHub for updates...", Toast.LENGTH_SHORT).show()
             GitHubUpdater.checkForUpdates(this, silentIfUpToDate = false)

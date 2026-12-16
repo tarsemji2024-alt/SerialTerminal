@@ -1,0 +1,25 @@
+PARTITION CUTTER ANDROID FILES\n\n1) Copy app/src/main/java/com/tarsem/serialterminal/PartitionCutterActivity.kt to the same package folder.\n2) Copy app/src/main/res/layout/activity_partition_cutter.xml to res/layout/.\n3) Copy all bg_partition_*.xml files to res/drawable/.\n4) Add this activity entry inside <application> in AndroidManifest.xml:\n\n<!-- Add inside <application> in AndroidManifest.xml -->
+<activity
+    android:name=".PartitionCutterActivity"
+    android:exported="false"
+    android:label="Partition Cutter" />
+\n5) Add the PARTITION button next to the existing Read USB button in activity_main.xml:\n\n<!-- Add next to the existing Read USB button in activity_main.xml.
+     If Read USB is inside a horizontal LinearLayout, set width=0dp and weight=1
+     for both buttons so they share the row equally. -->
+<Button
+    android:id="@+id/btnPartitionCutter"
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    android:text="PARTITION"
+    android:textAllCaps="false"
+    android:backgroundTint="#0F766E"
+    android:textColor="#FFFFFF" />
+\n6) Add click listener in MainActivity.onCreate():\n\n// Add in MainActivity.onCreate() after setContentView(...):
+findViewById<Button>(R.id.btnPartitionCutter).setOnClickListener {
+    startActivity(Intent(this, PartitionCutterActivity::class.java))
+}
+
+// Ensure these imports exist:
+import android.content.Intent
+import android.widget.Button
+\nIMPORTANT TECHNICAL LIMITS:\n- Current parser supports standard MBR primary partitions and GPT partitions (512-byte logical sector assumption).\n- Extended MBR/logical partitions, Android sparse images, vendor-specific tables and proprietary PartitionCutter.exe formats are not yet supported.\n- It uses SAF file picker and folder picker; it does not modify the source image.\n- Test on a copy of an image and compare offsets/sizes with PartitionCutter.exe before trusting exported data.\n- The OK dialog lists exported filenames. Android's folder picker returns a user-selected folder; opening it in a file manager is not automatic in this starter.\n- MainActivity.kt and activity_main.xml are intentionally not replaced because the exact current versions from your live WSL project were not supplied in this turn. The snippets show where to integrate the button.\n

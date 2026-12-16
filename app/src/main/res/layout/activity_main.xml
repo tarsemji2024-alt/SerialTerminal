@@ -91,6 +91,17 @@
                 android:textSize="11sp" />
 
             <Button
+                android:id="@+id/btnPartitionCutter"
+                android:layout_width="0dp"
+                android:layout_height="44dp"
+                android:layout_weight="1"
+                android:paddingStart="2dp"
+                android:paddingEnd="2dp"
+                android:text="PARTITION"
+                android:textAllCaps="false"
+                android:textSize="10sp" />
+
+            <Button
                 android:id="@+id/btnClearTop"
                 android:layout_width="0dp"
                 android:layout_height="44dp"

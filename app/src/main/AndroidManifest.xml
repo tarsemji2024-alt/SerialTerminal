@@ -36,7 +36,10 @@
             android:exported="false"
             android:label="USB Read"
             android:configChanges="orientation|screenSize|keyboardHidden|screenLayout|smallestScreenSize" />
-
+ 	<activity
+    		android:name=".PartitionCutterActivity"
+    		android:exported="false"
+    		android:label="Partition Maker" />
         <provider
             android:name="androidx.core.content.FileProvider"
             android:authorities="${applicationId}.fileprovider"
