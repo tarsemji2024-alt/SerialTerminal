@@ -29,6 +29,8 @@ class ToolsActivity : AppCompatActivity() {
         card("✂️ Image → Partition", "इमेज से पार्टिशन काटें", "#34D399", PartitionCutterActivity::class.java)
         card("🔢 Hex Editor", "देखें, खोजें, बदलें, Save As", "#FBBF24", HexEditorActivity::class.java)
         card("📂 Mount / Unmount", "पार्टिशन की फाइलें निकालें और बदलें", "#A78BFA", Ext4ExplorerActivity::class.java)
+        card("📦 Pack / Unpack Firmware", "कटी पार्टिशन वापस इमेज में डालें", "#FB7185", FirmwarePackActivity::class.java)
+        card("🔐 UBOOT Decrypt/Encrypt", "boot/recovery को AES key से खोलें/बंद करें", "#60A5FA", UbootCryptActivity::class.java)
         setContentView(ScrollView(this).apply { setBackgroundColor(Color.parseColor("#071326")); addView(box) })
     }
 }

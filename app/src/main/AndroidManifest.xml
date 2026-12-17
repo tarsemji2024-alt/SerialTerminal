@@ -51,6 +51,8 @@
         </provider>
         <activity android:name=".Ext4ExplorerActivity" android:exported="false" android:configChanges="orientation|screenSize|keyboardHidden" />
         <activity android:name=".ToolsActivity" android:exported="false" />
+        <activity android:name=".UbootCryptActivity" android:exported="false" android:configChanges="orientation|screenSize|keyboardHidden" />
+        <activity android:name=".FirmwarePackActivity" android:exported="false" android:configChanges="orientation|screenSize|keyboardHidden" />
         <activity android:name=".HexEditorActivity" android:exported="false" android:configChanges="orientation|screenSize|keyboardHidden" />
     </application>
 </manifest>
