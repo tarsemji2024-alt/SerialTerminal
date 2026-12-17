@@ -28,9 +28,27 @@ import kotlin.concurrent.thread
  * MStar, MBR (primary) और GPT पार्टिशन टेबल पढ़ता है, और चुने हुए पार्टिशन को
  * अलग .bin फाइलों में सेव करता है। Source image पर कभी कुछ नहीं लिखता।
  */
-class PartitionCutterActivity : AppCompatActivity() {
+private typealias Partition = PartitionTableReader.Partition
 
-    private typealias Partition = PartitionTableReader.Partition
+private val Partition.sizeLabel: String
+    get() = formatBytes(sizeBytes)
+
+private val Partition.offsetLabel: String
+    get() = formatBytes(offsetBytes)
+
+private fun formatBytes(bytes: Long): String {
+    val units = arrayOf("B", "KB", "MB", "GB", "TB")
+    var value = bytes.toDouble()
+    var i = 0
+    while (value >= 1024 && i < units.lastIndex) {
+        value /= 1024
+        i++
+    }
+    return if (i == 0) "$bytes B"
+    else String.format(java.util.Locale.US, "%.2f %s", value, units[i])
+}
+
+class PartitionCutterActivity : AppCompatActivity() {
     private lateinit var tvImage: TextView
     private lateinit var tvCount: TextView
     private lateinit var tvStatus: TextView
@@ -269,13 +287,4 @@ class PartitionCutterActivity : AppCompatActivity() {
     private fun toast(message: String) = Toast.makeText(this, message, Toast.LENGTH_LONG).show()
     private fun dp(v: Int) = (v * resources.displayMetrics.density).toInt()
 
-    companion object {
-        private fun formatBytes(bytes: Long): String {
-            val units = arrayOf("B", "KB", "MB", "GB", "TB")
-            var value = bytes.toDouble()
-            var i = 0
-            while (value >= 1024 && i < units.lastIndex) { value /= 1024; i++ }
-            return if (i == 0) "$bytes B" else String.format(java.util.Locale.US, "%.2f %s", value, units[i])
-        }
-    }
 }
