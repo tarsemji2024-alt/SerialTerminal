@@ -116,6 +116,7 @@ class UsbReadActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_usb_read)
         usbManager = getSystemService(Context.USB_SERVICE) as UsbManager
+        if (usbManager.deviceList.values.none { RawUsbDisk.isMassStorage(it) }) Notice.show(this, Notice.PENDRIVE)
 
         btnDetect = findViewById(R.id.btnDetect)
         btnSave = findViewById(R.id.btnSave)
@@ -183,7 +184,7 @@ class UsbReadActivity : AppCompatActivity() {
         val list = usbManager.deviceList.values.filter { RawUsbDisk.isMassStorage(it) }
         if (list.isEmpty()) {
             btnDetect.text = "USB DETECT  ·  पेन ड्राइव नहीं मिली"
-            Toast.makeText(this, "OTG से पेन ड्राइव लगाकर फिर Detect दबाएँ", Toast.LENGTH_LONG).show()
+            Notice.show(this, Notice.PENDRIVE)
             return
         }
         val device = list[0]
@@ -466,6 +467,10 @@ class UsbReadActivity : AppCompatActivity() {
             .append(")   •   समय: ").append(fmtTime(seconds))
         if (bad > 0) sb.append("\n⚠ ").append(bad).append(" ख़राब सेक्टर पढ़े नहीं जा सके, उनकी जगह zero भरा गया।")
         if (hashHex != null) sb.append("\nSHA-256: ").append(hashHex)
+        if (error == null && !stopRequested) {
+            sb.append("\n\n").append(Notice.NO_FORMAT)
+            findViewById<android.view.View>(R.id.warningCard).visibility = android.view.View.VISIBLE
+        }
         val report = sb.toString()
         tvResult.text = if (error == null && !stopRequested) "✓ बैकअप पूरा हुआ" else "रीडिंग पूरी नहीं हुई"
         btnStop.visibility = android.view.View.GONE

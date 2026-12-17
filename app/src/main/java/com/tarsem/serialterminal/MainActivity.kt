@@ -267,7 +267,8 @@ class MainActivity : AppCompatActivity(), SerialInputOutputManager.Listener {
     private fun setupFrontBannerDoubleClick() {
         val gestureDetector = GestureDetector(this, object : GestureDetector.SimpleOnGestureListener() {
             override fun onDoubleTap(e: MotionEvent): Boolean {
-                if (hasUsbDevice()) enterApp() else showOtgCard()
+                enterApp()
+                if (!hasUsbDevice()) Notice.show(this@MainActivity, Notice.SERIAL)
                 return true
             }
         })
@@ -351,9 +352,12 @@ class MainActivity : AppCompatActivity(), SerialInputOutputManager.Listener {
 
     private fun sendCommandString(cmd: String) {
         if (!isConnected) {
-            Toast.makeText(this, "Not connected", Toast.LENGTH_SHORT).show()
+            Notice.show(this, Notice.SERIAL)
             return
         }
+        // बोर्ड से पेन ड्राइव में बैकअप शुरू हो तो 100% पर चेतावनी दें
+        backupPending = cmd.contains("mmc2usb")
+        serialTail = ""
         appendTerminal("> $cmd\n")
         sendRawBytes("$cmd\r\n".toByteArray())
     }
@@ -371,6 +375,7 @@ class MainActivity : AppCompatActivity(), SerialInputOutputManager.Listener {
         val availableDrivers = UsbSerialProber.getDefaultProber().findAllDrivers(manager)
         if (availableDrivers.isEmpty()) {
             appendTerminal("[ERROR] No USB-Serial device found.\n")
+            Notice.show(this, Notice.SERIAL)
             return
         }
         val driver = availableDrivers[0]
@@ -434,6 +439,7 @@ class MainActivity : AppCompatActivity(), SerialInputOutputManager.Listener {
         val text = String(data, Charsets.UTF_8)
         runOnUiThread {
             appendTerminal(text)
+            checkBackupDone(text)
             if (isEnterHolding && !consolePromptDetected && text.contains("#M#")) {
                 consolePromptDetected = true
                 stopEnterHold("#M# Console detected! Ready for commands.")
@@ -445,6 +451,23 @@ class MainActivity : AppCompatActivity(), SerialInputOutputManager.Listener {
         runOnUiThread {
             appendTerminal("\n[SERIAL ERROR] ${e.message}\n")
             disconnectSerial()
+        }
+    }
+
+    private var backupPending = false
+    private var serialTail = ""
+
+    private fun checkBackupDone(text: String) {
+        if (!backupPending) return
+        val joined = serialTail + text
+        serialTail = joined.takeLast(8)
+        if (Regex("(?<![0-9])100(\\.0+)?\\s*%").containsMatchIn(joined)) {
+            backupPending = false
+            androidx.appcompat.app.AlertDialog.Builder(this)
+                .setTitle("✔ बैकअप 100% पूरा हुआ")
+                .setMessage(Notice.NO_FORMAT)
+                .setPositiveButton("OK", null)
+                .show()
         }
     }
 
